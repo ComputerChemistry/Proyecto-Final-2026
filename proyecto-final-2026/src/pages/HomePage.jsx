@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { getSubforums } from '../services/subforumsService'
 import {
   getPostsBySubforum,
@@ -9,10 +9,7 @@ import {
   dislikePost,
 } from '../services/postsService'
 import SubforumCard from '../components/subforums/SubforumCard'
-import PostCard, {
-  FLAIR_FILTER_OPTIONS,
-  postMatchesFlairFilter,
-} from '../components/posts/PostCard'
+import PostCard from '../components/posts/PostCard'
 import PostFormModal from '../components/posts/PostFormModal'
 import QuickPostComposer from '../components/posts/QuickPostComposer'
 import Pagination from '../components/ui/Pagination'
@@ -20,15 +17,13 @@ import Modal from '../components/ui/Modal'
 import ErrorAlert from '../components/ui/ErrorAlert'
 import EmptyState from '../components/ui/EmptyState'
 import {
-  CommunityBannerArt,
-  HeroArtwork,
-  IconFlame,
+  IconCards,
+  IconList,
   IconPlus,
-  IconSparkles,
+  IconRefresh,
   SubforumEmblem,
-  UserAvatar,
 } from '../components/ui/ForumIcons'
-import { addRecentlyViewedPost, getSavedBookmarks } from '../utils/storage'
+import { getSavedBookmarks } from '../utils/storage'
 
 export default function HomePage({
   activeTab = 'for-you',
@@ -59,7 +54,6 @@ export default function HomePage({
   const [editingPost, setEditingPost] = useState(null)
   const [deletingPost, setDeletingPost] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
-  const [activeFlairFilter, setActiveFlairFilter] = useState('all')
   const [visiblePostsCount, setVisiblePostsCount] = useState(10)
   const [isSyncing, setIsSyncing] = useState(false)
 
@@ -194,43 +188,12 @@ export default function HomePage({
     }
   }
 
-  const totalPostsCount = subforums.reduce((acc, s) => acc + (s.postCount || 0), 0)
-  const uniqueAuthors = Array.from(
-    new Set(recentPosts.map((p) => p.author).filter(Boolean)),
-  )
-
   const q = searchQuery.trim().toLowerCase()
 
   const sourcePosts = activeTab === 'saved' ? bookmarks : recentPosts
 
-  // Posts en Tendencia (Top 4 por relevancia y multimedia estilo Reddit)
-  const trendingPosts = useMemo(() => {
-    return [...recentPosts]
-      .sort((a, b) => {
-        const scoreA =
-          (a.likes || 0) * 3 + (a.commentCount || 0) * 2 + (a.imageUrl ? 2 : 0)
-        const scoreB =
-          (b.likes || 0) * 3 + (b.commentCount || 0) * 2 + (b.imageUrl ? 2 : 0)
-        return scoreB - scoreA
-      })
-      .slice(0, 4)
-  }, [recentPosts])
-
-  // Contadores en vivo por categoría de Flair
-  const flairCounts = useMemo(() => {
-    const counts = { all: sourcePosts.length }
-    for (const opt of FLAIR_FILTER_OPTIONS) {
-      if (opt.id === 'all') continue
-      counts[opt.id] = sourcePosts.filter((p) =>
-        postMatchesFlairFilter(p, opt.id),
-      ).length
-    }
-    return counts
-  }, [sourcePosts])
-
   const displayedPosts = [...sourcePosts]
     .filter((p) => {
-      if (!postMatchesFlairFilter(p, activeFlairFilter)) return false
       if (!q) return true
       return (
         p.title.toLowerCase().includes(q) ||
@@ -254,283 +217,132 @@ export default function HomePage({
       )
     : subforums
 
+  const sectionTitle =
+    activeTab === 'popular'
+      ? 'Publicaciones más votadas'
+      : activeTab === 'saved'
+        ? 'Publicaciones guardadas'
+        : activeTab === 'explore'
+          ? 'Directorio de subforos'
+          : 'Publicaciones recientes'
+
   return (
     <div className="page-container">
-      {/* Hero Banner Glassmorphic con Ilustración Vectorial Flotante y Border Beam */}
-      <section className="welcome-banner spotlight-card border-beam-card animate-stagger">
-        <div className="welcome-banner-content">
-          <div className="welcome-badges-row">
-            <span className="welcome-pill">
-              <IconSparkles size={14} /> LCC-chan Glass Forum
-            </span>
-            <span className="welcome-stat-chip">
-              <strong>{pagination?.total ?? subforums.length}</strong> comunidades
-            </span>
-            <span className="welcome-stat-chip">
-              <strong>{totalPostsCount}</strong> publicaciones
-            </span>
-            {uniqueAuthors.length > 0 && (
-              <span className="welcome-stat-chip">
-                <strong>{uniqueAuthors.length}</strong> autores activos
-              </span>
-            )}
-          </div>
+      {/* Cabecera uniforme del área de trabajo */}
+      <header className="workspace-header-bar">
+        <div className="workspace-title-block">
+          <h1 className="workspace-title">{sectionTitle}</h1>
+          <span className="workspace-subtitle">
+            {pagination?.total ?? subforums.length} subforos •{' '}
+            {recentPosts.length} publicaciones activas
+          </span>
+        </div>
 
-          <h1 className="welcome-title">
-            Explora comunidades, perfiles de usuario y discusiones en tiempo real
-          </h1>
-          <p className="welcome-subtitle">
-            Publica sin cuentas ni contraseñas. Haz clic en cualquier subforo{' '}
-            <code>r/nombre</code> o en el perfil de cualquier autor{' '}
-            <code>u/usuario</code> para ver su historial completo de publicaciones.
-          </p>
-
-          <div className="welcome-cta-row">
+        <div className="workspace-controls-row">
+          <div className="reddit-feed-tabs" role="tablist">
             <button
               type="button"
-              className="btn btn-primary"
-              onClick={onOpenCreateSubforum}
+              className={`reddit-feed-tab ${activeTab === 'for-you' ? 'active' : ''}`}
+              onClick={() => onChangeTab && onChangeTab('for-you')}
             >
-              <IconPlus size={17} />
-              <span>Crear Nuevo Subforo</span>
+              <span>Recientes</span>
             </button>
             <button
               type="button"
-              className="btn btn-secondary"
-              onClick={() =>
-                onChangeTab &&
-                onChangeTab(activeTab === 'explore' ? 'for-you' : 'explore')
-              }
+              className={`reddit-feed-tab ${activeTab === 'popular' ? 'active' : ''}`}
+              onClick={() => onChangeTab && onChangeTab('popular')}
             >
-              <IconFlame size={17} />
+              <span>Más votadas</span>
+            </button>
+            <button
+              type="button"
+              className={`reddit-feed-tab ${activeTab === 'saved' ? 'active' : ''}`}
+              onClick={() => onChangeTab && onChangeTab('saved')}
+            >
               <span>
-                {activeTab === 'explore'
-                  ? 'Ver Feed de Publicaciones'
-                  : 'Directorio de Comunidades'}
+                Guardadas{bookmarks.length > 0 ? ` (${bookmarks.length})` : ''}
               </span>
+            </button>
+            <button
+              type="button"
+              className={`reddit-feed-tab ${activeTab === 'explore' ? 'active' : ''}`}
+              onClick={() => onChangeTab && onChangeTab('explore')}
+            >
+              <span>Subforos</span>
+            </button>
+          </div>
+
+          <div className="reddit-view-selector">
+            <button
+              type="button"
+              className="reddit-view-btn"
+              onClick={() => {
+                fetchHomeData(true)
+                if (onNotify) onNotify('Publicaciones sincronizadas')
+              }}
+              disabled={isSyncing || loading}
+              title="Sincronizar con el servidor"
+            >
+              <IconRefresh
+                size={14}
+                className={isSyncing ? 'icon-spin-active' : ''}
+              />
+            </button>
+            <button
+              type="button"
+              className={`reddit-view-btn ${layout !== 'compact' ? 'active' : ''}`}
+              onClick={() => onLayoutChange && onLayoutChange('reddit')}
+              title="Vista detallada"
+            >
+              <IconCards size={14} />
+            </button>
+            <button
+              type="button"
+              className={`reddit-view-btn ${layout === 'compact' ? 'active' : ''}`}
+              onClick={() => onLayoutChange && onLayoutChange('compact')}
+              title="Vista compacta"
+            >
+              <IconList size={14} />
             </button>
           </div>
         </div>
+      </header>
 
-        <div className="welcome-artwork-col">
-          <HeroArtwork />
-        </div>
-      </section>
-
-      {/* Carrusel Superior de "En Tendencia Hoy" (Trending Highlights estilo Reddit) */}
-      {trendingPosts.length > 0 && activeTab !== 'explore' && (
-        <section
-          className="trending-carousel-section animate-stagger"
-          aria-label="Publicaciones en tendencia"
+      {/* Cinta rápida de subforos */}
+      {subforums.length > 0 && activeTab !== 'explore' && (
+        <div
+          className="top-communities-dock"
+          aria-label="Acceso rápido a subforos"
         >
-          <div className="trending-section-header">
-            <div className="trending-title-group">
-              <IconFlame size={16} />
-              <span>En Tendencia Hoy en LCC-chan</span>
-            </div>
-            <span className="trending-sub-hint">
-              Haz clic en una tarjeta para abrir la conversación
-            </span>
-          </div>
-
-          <div className="trending-cards-grid">
-            {trendingPosts.map((tPost) => (
-              <div
-                key={`trend-${tPost.subforum}-${tPost.id}`}
-                className="trending-highlight-card"
-                onClick={() => {
-                  addRecentlyViewedPost(tPost)
-                  if (onOpenPostDetail) {
-                    onOpenPostDetail(tPost.subforum, tPost.id)
-                  }
-                }}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    addRecentlyViewedPost(tPost)
-                    if (onOpenPostDetail) {
-                      onOpenPostDetail(tPost.subforum, tPost.id)
-                    }
-                  }
-                }}
-              >
-                <div className="trending-card-bg" aria-hidden="true">
-                  {tPost.imageUrl ? (
-                    <img
-                      src={tPost.imageUrl}
-                      alt=""
-                      className="trending-card-bg-img"
-                      loading="lazy"
-                      onError={(e) => {
-                        e.currentTarget.style.display = 'none'
-                      }}
-                    />
-                  ) : (
-                    <CommunityBannerArt seed={`${tPost.subforum}-${tPost.id}`} />
-                  )}
-                  <div className="trending-card-scrim" />
-                </div>
-
-                <div className="trending-card-content">
-                  <div className="trending-card-top">
-                    <span
-                      className="trending-sub-chip"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        if (onSelectSubforum) onSelectSubforum(tPost.subforum)
-                      }}
-                    >
-                      <SubforumEmblem name={tPost.subforum} size={18} />
-                      <span>r/{tPost.subforum}</span>
-                    </span>
-                    <span className="trending-score-pill">
-                      ▲ {tPost.likes || 0} • 💬 {tPost.commentCount || 0}
-                    </span>
-                  </div>
-
-                  <h3 className="trending-card-title">{tPost.title}</h3>
-
-                  <div className="trending-card-author">
-                    <UserAvatar name={tPost.author} size={18} />
-                    <span>u/{tPost.author}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Cinta Horizontal Glassmorphic de Comunidades y Perfiles Destacados */}
-      {subforums.length > 0 && (
-        <div className="community-ribbon" aria-label="Acceso rápido a comunidades">
           {subforums.map((sub) => (
             <button
               key={sub.name}
               type="button"
-              className="ribbon-pill"
+              className="dock-community-chip"
               onClick={() => onSelectSubforum(sub.name)}
             >
-              <SubforumEmblem name={sub.name} size={28} />
-              <div className="ribbon-pill-text">
-                <strong>r/{sub.name}</strong>
-                <span>{sub.postCount} posts</span>
-              </div>
+              <SubforumEmblem name={sub.name} size={18} />
+              <span>{sub.name}</span>
+              <small>{sub.postCount}</small>
             </button>
           ))}
           <button
             type="button"
-            className="ribbon-pill ribbon-pill-add"
+            className="dock-community-chip dock-chip-add"
             onClick={onOpenCreateSubforum}
           >
-            <IconPlus size={16} />
-            <span>Nueva comunidad</span>
+            <IconPlus size={13} />
+            <span>Crear subforo</span>
           </button>
         </div>
       )}
 
-      {/* Compositor Rápido en la parte superior del muro */}
-      {subforums.length > 0 && (
+      {/* Compositor Rápido discreto de 1 línea */}
+      {subforums.length > 0 && activeTab !== 'explore' && (
         <QuickPostComposer
           subforums={subforums}
           onPublish={handleQuickPublishFromHome}
         />
-      )}
-
-      {/* Barra de pestañas estilo Reddit Glass: For You | Popular | Communities */}
-      <div className="glass-feed-topbar">
-        <div className="reddit-feed-tabs">
-          <button
-            type="button"
-            className={`reddit-feed-tab ${activeTab === 'for-you' ? 'active' : ''}`}
-            onClick={() => onChangeTab && onChangeTab('for-you')}
-          >
-            ✨ Para Ti<span className="hide-mobile"> (Feed Global)</span>
-          </button>
-          <button
-            type="button"
-            className={`reddit-feed-tab ${activeTab === 'popular' ? 'active' : ''}`}
-            onClick={() => onChangeTab && onChangeTab('popular')}
-          >
-            🔥 Más Votados
-          </button>
-          <button
-            type="button"
-            className={`reddit-feed-tab ${activeTab === 'saved' ? 'active' : ''}`}
-            onClick={() => onChangeTab && onChangeTab('saved')}
-          >
-            🔖 Guardados ({bookmarks.length})
-          </button>
-          <button
-            type="button"
-            className={`reddit-feed-tab ${activeTab === 'explore' ? 'active' : ''}`}
-            onClick={() => onChangeTab && onChangeTab('explore')}
-          >
-            🌐 Comunidades ({pagination?.total ?? subforums.length})
-          </button>
-        </div>
-
-        <div className="reddit-view-selector">
-          <button
-            type="button"
-            className="reddit-view-btn"
-            onClick={() => {
-              fetchHomeData(true)
-              if (onNotify) onNotify('🔄 Feed sincronizado con el servidor')
-            }}
-            disabled={isSyncing || loading}
-            title="Sincronizar nuevas publicaciones y votos del servidor"
-          >
-            {isSyncing ? '⏳ Sincronizando...' : '🔄 Actualizar'}
-          </button>
-          <button
-            type="button"
-            className={`reddit-view-btn ${layout === 'reddit' ? 'active' : ''}`}
-            onClick={() => onLayoutChange && onLayoutChange('reddit')}
-            title="Vista de tarjetas completas"
-          >
-            ▤ Tarjetas
-          </button>
-          <button
-            type="button"
-            className={`reddit-view-btn ${layout === 'compact' ? 'active' : ''}`}
-            onClick={() => onLayoutChange && onLayoutChange('compact')}
-            title="Vista compacta"
-          >
-            ☰ Compacto
-          </button>
-        </div>
-      </div>
-
-      {/* Barra de Filtro Rápido por Etiqueta Visual (Flair Filter Chips) */}
-      {(activeTab === 'for-you' ||
-        activeTab === 'popular' ||
-        activeTab === 'saved') && (
-        <div
-          className="flair-filter-bar"
-          role="toolbar"
-          aria-label="Filtrar publicaciones por categoría"
-        >
-          <span className="flair-filter-label">Filtrar por tipo:</span>
-          <div className="flair-filter-chips">
-            {FLAIR_FILTER_OPTIONS.map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                className={`flair-filter-chip ${
-                  activeFlairFilter === opt.id ? 'active' : ''
-                }`}
-                onClick={() => setActiveFlairFilter(opt.id)}
-              >
-                <span>{opt.label}</span>
-                <span className="flair-chip-count">
-                  {flairCounts[opt.id] ?? 0}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
       )}
 
       <ErrorAlert error={error} onDismiss={() => setError(null)} />
@@ -565,11 +377,13 @@ export default function HomePage({
               }
             />
           ) : (
-            <div className="posts-feed">
+            <div className={`posts-feed feed-layout-${layout}`}>
               {displayedPosts.slice(0, visiblePostsCount).map((post, idx) => (
                 <div
                   key={`${post.subforum}-${post.id}`}
-                  className="animate-stagger"
+                  className={`animate-stagger feed-item-wrapper ${
+                    idx === 0 || Boolean(post.imageUrl) ? 'bento-span-featured' : ''
+                  }`}
                   style={{ '--stagger': idx }}
                 >
                   <PostCard

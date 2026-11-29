@@ -129,20 +129,26 @@ export default function QuickPostComposer({
           onDragLeave={() => setCollapsedDragOver(false)}
           onDrop={handleCollapsedDrop}
         >
-          <div className="composer-avatar">
-            {(author || 'U').charAt(0).toUpperCase()}
-          </div>
           <button
             type="button"
             className="composer-fake-input"
             onClick={() => setIsExpanded(true)}
           >
-            {collapsedDragOver
-              ? '📂 ¡Suelta la imagen aquí para adjuntarla a tu publicación!'
-              : subforumName
-                ? `Crear publicación o arrastrar imagen en r/${subforumName}...`
-                : '¿Qué quieres publicar hoy? Haz clic o arrastra una imagen aquí...'}
+            <IconPlus size={15} />
+            <span>
+              {collapsedDragOver
+                ? 'Suelta la imagen aquí para adjuntarla a tu publicación'
+                : subforumName
+                  ? `Escribir nueva publicación en #${subforumName}...`
+                  : 'Escribir nueva publicación o arrastrar una imagen...'}
+            </span>
           </button>
+          <span
+            className="composer-signature-hint hide-mobile"
+            title="Firma actual pre-llenada para el campo author"
+          >
+            Firma: <strong>{author || 'Anónimo'}</strong>
+          </span>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -150,22 +156,11 @@ export default function QuickPostComposer({
               setIsExpanded(true)
               setShowImageField(true)
             }}
-            title="Subir imagen arrastrando archivo o pegando URL"
+            title="Adjuntar imagen"
           >
-            <IconImage size={16} />
-            <span>Subir Imagen</span>
+            <IconImage size={15} />
+            <span>Imagen</span>
           </button>
-          {onOpenFullModal && (
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={onOpenFullModal}
-              title="Abrir editor en ventana modal"
-            >
-              <IconPlus size={16} />
-              <span>Publicar</span>
-            </button>
-          )}
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="quick-composer-form">

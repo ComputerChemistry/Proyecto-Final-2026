@@ -241,7 +241,7 @@ export function IconFlame({ size = 17 }) {
 
 export function IconSparkles({ size = 17 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M12 3L14.2 8.8L20 11L14.2 13.2L12 19L9.8 13.2L4 11L9.8 8.8L12 3Z"
         stroke="currentColor"
@@ -252,16 +252,290 @@ export function IconSparkles({ size = 17 }) {
   )
 }
 
+export function IconHome({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3.5 10.5L12 3.5L20.5 10.5V19.5C20.5 20.0523 20.0523 20.5 19.5 20.5H14.8V14.5H9.2V20.5H4.5C3.94772 20.5 3.5 20.0523 3.5 19.5V10.5Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconUser({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="8" r="4" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M5 20C5 16.6863 8.13401 14 12 14C15.866 14 19 16.6863 19 20"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+export function IconBookmark({ size = 16, filled = false }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 4.8C6 3.80589 6.80589 3 7.8 3H16.2C17.1941 3 18 3.80589 18 4.8V21L12 16.8L6 21V4.8Z"
+        fill={filled ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconGlobe({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M3.6 9H20.4M3.6 15H20.4M12 3C14.5 6 15.8 9 15.8 12C15.8 15 14.5 18 12 21C9.5 18 8.2 15 8.2 12C8.2 9 9.5 6 12 3Z"
+        stroke="currentColor"
+        strokeWidth="1.7"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+export function IconRefresh({ size = 15, spinning = false }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden="true"
+      className={spinning ? 'icon-spin-active' : ''}
+    >
+      <path
+        d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5V9H8M4 13A8.1 8.1 0 0 0 19.5 15M20 19V15H16"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconEye({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M2.4 12C4.2 7.6 7.8 5 12 5C16.2 5 19.8 7.6 21.6 12C19.8 16.4 16.2 19 12 19C7.8 19 4.2 16.4 2.4 12Z"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="1.9" />
+    </svg>
+  )
+}
+
+export function IconShare({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M15 8L19 4M19 4H14M19 4V9M19 14V18.2C19 19.1941 18.1941 20 17.2 20H5.8C4.80589 20 4 19.1941 4 18.2V6.8C4 5.80589 4.80589 5 5.8 5H10"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconCode({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M8 8L4 12L8 16M16 8L20 12L16 16M13.5 5L10.5 19"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconQuestion({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M9.6 9.4C9.9 8.2 11 7.5 12.2 7.5C13.6 7.5 14.7 8.4 14.7 9.7C14.7 10.8 14 11.4 13 11.9C12.3 12.3 12 12.8 12 13.6M12 16.8H12.01"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+export function IconClock({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
+      <path
+        d="M12 7.5V12L15 13.8"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconCheck({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M5 12.5L9.5 17L19 7.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconMenu({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 7H20M4 12H16M4 17H20"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+export function IconClose({ size = 16 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M6 6L18 18M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+export function IconArrowUp({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 19V5M12 5L6 11M12 5L18 11"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconReply({ size = 14 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M9 14L4 9L9 4M4 9H14.5C17.5376 9 20 11.4624 20 14.5V19"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconAward({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="9" r="5.5" stroke="currentColor" strokeWidth="1.9" />
+      <path
+        d="M9 13.8L7.5 21L12 18.6L16.5 21L15 13.8"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+export function IconGrid({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3.5" y="3.5" width="7.2" height="7.2" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="13.3" y="3.5" width="7.2" height="7.2" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="3.5" y="13.3" width="7.2" height="7.2" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="13.3" y="13.3" width="7.2" height="7.2" rx="2" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
+export function IconCards({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3.5" y="4" width="17" height="6.8" rx="2" stroke="currentColor" strokeWidth="1.8" />
+      <rect x="3.5" y="13.2" width="17" height="6.8" rx="2" stroke="currentColor" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
+export function IconList({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M4 6.5H20M4 12H20M4 17.5H20"
+        stroke="currentColor"
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
+export function IconTheater({ size = 15 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M8 9L5.5 12L8 15M16 9L18.5 12L16 15" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 /**
  * Genera un emblema SVG único para cada subforo basado en su nombre
  */
 export function SubforumEmblem({ name = 'lcc', size = 42 }) {
   const palettes = [
-    ['#7aa2f7', '#bb9af7'],
-    ['#fe8019', '#fabd2f'],
-    ['#ff4500', '#ff8717'],
-    ['#9ece6a', '#73daca'],
-    ['#f7768e', '#ff9e64'],
+    ['#2b4c7e', '#3b6998'],
+    ['#2a5c6a', '#3a7a8c'],
+    ['#3d4466', '#525b88'],
+    ['#2e5948', '#3e7560'],
+    ['#5c4366', '#755682'],
   ]
   const hash = name.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
   const [c1, c2] = palettes[hash % palettes.length]
@@ -337,14 +611,14 @@ export function HeroArtwork() {
  * Avatar Vectorial Generativo Único para cada Usuario (Geometric SVG Avatar + Aro de Karma).
  * Genera colores, anillos orbitales y patrones deterministas a partir del nombre del autor.
  */
-export function UserAvatar({ name = 'Anónimo', size = 24, showRing = true }) {
+export function UserAvatar({ name = 'Anónimo', size = 24, showRing = false }) {
   const palettes = [
-    ['#7aa2f7', '#bb9af7', '#2ac3de'],
-    ['#ff4500', '#ff8717', '#ffd166'],
-    ['#9ece6a', '#73daca', '#2ac3de'],
-    ['#f7768e', '#bb9af7', '#ff9e64'],
-    ['#cba6f7', '#89b4fa', '#f5c2e7'],
-    ['#fe8019', '#fabd2f', '#b8bb26'],
+    ['#335c81', '#467599', '#5c95b8'],
+    ['#2f6666', '#3d7d7d', '#529999'],
+    ['#474b6b', '#5c6185', '#747aa3'],
+    ['#386150', '#4a7a66', '#5e947e'],
+    ['#594a6b', '#6e5c85', '#8773a1'],
+    ['#6b5344', '#856756', '#9e7d6a'],
   ]
 
   const clean = (name || 'U').trim()

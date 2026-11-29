@@ -10,8 +10,6 @@ import {
   saveCommentDraft,
 } from '../../utils/storage'
 
-const QUICK_EMOJIS = ['🚀', '🔥', '💡', '🦅', '💻', '✅']
-
 export default function CommentForm({ onSubmit, replyToSignal, postId }) {
   const [author, setAuthor] = useState(getSavedAuthor())
   const [content, setContent] = useState(() => getCommentDraft(postId))
@@ -34,10 +32,9 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
     return () => window.removeEventListener('lcc-author-changed', onAuthorChanged)
   }, [])
 
-  // Cuando el usuario pulsa "↩ Responder" en un comentario, inserta u/autor y enfoca
   useEffect(() => {
     if (replyToSignal?.author) {
-      const mention = `u/${replyToSignal.author} `
+      const mention = `@${replyToSignal.author} `
       setPreviewMode(false)
       setContent((prev) =>
         prev.includes(mention)
@@ -91,7 +88,7 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
       <div className="comment-form-header">
         <h4>Agregar un comentario</h4>
         <span className="immutable-badge">
-          🔒 Los comentarios son permanentes (no se pueden editar ni eliminar)
+          Los comentarios son permanentes (no se pueden editar ni eliminar)
         </span>
       </div>
 
@@ -100,7 +97,7 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
       <div className="form-group">
         <div className="form-label-row">
           <label className="form-label" htmlFor="comment-author">
-            Tu nombre o alias (<code>author</code>)
+            Firma de autor *
           </label>
           <span className="char-counter">{author.length} / 50</span>
         </div>
@@ -108,7 +105,7 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
           id="comment-author"
           type="text"
           className="form-input"
-          placeholder="Escribe un alias o autor..."
+          placeholder="Tu nombre o Anónimo (1–50 caracteres)"
           value={author}
           onChange={(e) => setAuthor(e.target.value)}
           maxLength={50}
@@ -120,7 +117,7 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
       <div className="form-group">
         <div className="form-label-row">
           <label className="form-label" htmlFor="comment-content">
-            Tu comentario (<code>content</code>)
+            Comentario *
           </label>
           <div className="editor-tabs-bar">
             <button
@@ -128,14 +125,14 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
               className={`editor-tab-btn ${!previewMode ? 'active' : ''}`}
               onClick={() => setPreviewMode(false)}
             >
-              ✍️ Escribir
+              Escribir
             </button>
             <button
               type="button"
               className={`editor-tab-btn ${previewMode ? 'active' : ''}`}
               onClick={() => setPreviewMode(true)}
             >
-              👁️ Vista Previa
+              Vista previa
             </button>
             <span className={`char-counter ${content.length > 1400 ? 'char-warn' : ''}`}>
               {content.length} / 1500
@@ -151,40 +148,15 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
                 className="format-tool-btn"
                 onClick={() => appendSnippet('\n```js\n// Código aquí\n```\n')}
               >
-                &lt;/&gt; Código
+                &lt;/&gt; Insertar bloque de código
               </button>
-              <button
-                type="button"
-                className="format-tool-btn"
-                onClick={() => appendSnippet('u/')}
-              >
-                @u/Usuario
-              </button>
-              <button
-                type="button"
-                className="format-tool-btn"
-                onClick={() => appendSnippet('r/')}
-              >
-                r/Subforo
-              </button>
-              {QUICK_EMOJIS.map((em) => (
-                <button
-                  key={em}
-                  type="button"
-                  className="format-tool-btn emoji-quick-btn"
-                  onClick={() => appendSnippet(em)}
-                  title={`Insertar ${em}`}
-                >
-                  {em}
-                </button>
-              ))}
             </div>
             <textarea
               ref={textareaRef}
               id="comment-content"
               className="form-textarea"
               rows={3}
-              placeholder="Escribe tu respuesta o aporte para este post (soporta bloques ```código```, u/autor y r/subforo)..."
+              placeholder="Escribe tu respuesta o aporte para esta publicación (1–1500 caracteres)..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
               maxLength={1500}
@@ -194,7 +166,6 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
           </>
         ) : (
           <div className="live-preview-stage">
-            <span className="live-preview-eyebrow">VISTA PREVIA DEL COMENTARIO</span>
             <div className="live-preview-body">
               {content.trim() ? (
                 <RichContentRenderer content={content} />

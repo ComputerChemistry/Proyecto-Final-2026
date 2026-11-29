@@ -6,11 +6,12 @@ import SubforumFormModal from './components/subforums/SubforumFormModal'
 import PostFormModal from './components/posts/PostFormModal'
 import CommandPaletteModal from './components/ui/CommandPaletteModal'
 import {
+  IconArrowUp,
+  IconBookmark,
   IconFlame,
-  IconLogo,
+  IconMenu,
   IconPlus,
   IconSparkles,
-  IconUnisonLogo,
   LCC_OFFICIAL_URL,
   UNISON_OFFICIAL_URL,
 } from './components/ui/ForumIcons'
@@ -235,15 +236,16 @@ export default function App() {
   }
 
   const handleThemeChange = (newTheme) => {
-    setTheme(newTheme)
-    saveTheme(newTheme)
-    notify(`Paleta aplicada: ${newTheme}`)
+    const normalized = newTheme === 'light' ? 'light' : 'dark'
+    setTheme(normalized)
+    saveTheme(normalized)
+    notify(normalized === 'light' ? 'Modo Claro activado' : 'Modo Oscuro activado')
   }
 
   const handleLayoutChange = (newLayout) => {
     setLayout(newLayout)
     saveLayout(newLayout)
-    notify(`Vista aplicada: ${newLayout}`)
+    notify(newLayout === 'compact' ? 'Vista compacta activada' : 'Vista de tarjetas activada')
   }
 
   const handleCreateSubforum = async ({ name, description }) => {
@@ -423,53 +425,47 @@ export default function App() {
         />
       </div>
 
-      {/* Pie de Página Institucional Glassmorphism — Universidad de Sonora & LCC */}
-      <footer className="glass-institutional-footer">
-        <div className="glass-footer-inner">
-          <div className="glass-footer-brand">
-            <IconLogo size={36} linkToCareer />
-            <IconUnisonLogo size={36} linkToUniversity />
-            <div className="glass-footer-titles">
-              <strong>
-                LCC-chan • Licenciatura en Ciencias de la Computación
-              </strong>
-              <span>
-                Universidad de Sonora (UNISON) • &ldquo;El Saber de mis Hijos hará mi
-                Grandeza&rdquo;
-              </span>
-            </div>
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="site-footer-brand">
+            <span className="site-footer-wordmark" aria-hidden="true">
+              <span className="site-footer-lcc">LCC</span>
+              <span className="site-footer-chan">chan</span>
+            </span>
+            <span className="site-footer-sep" aria-hidden="true">
+              ·
+            </span>
+            <span className="site-footer-copy">
+              Foro de Ciencias de la Computación — UNISON
+            </span>
           </div>
 
-          <div className="glass-footer-links">
+          <nav className="site-footer-nav" aria-label="Enlaces del pie de página">
+            <button
+              type="button"
+              className="site-footer-link"
+              onClick={navigateHome}
+            >
+              Inicio
+            </button>
             <a
               href={LCC_OFFICIAL_URL}
               target="_blank"
               rel="noreferrer"
-              className="footer-portal-pill"
+              className="site-footer-link"
             >
-              🦅 Portal Carrera LCC (cc.unison.mx) ↗
+              Ciencias de la Computación
             </a>
             <a
               href={UNISON_OFFICIAL_URL}
               target="_blank"
               rel="noreferrer"
-              className="footer-portal-pill footer-portal-unison"
+              className="site-footer-link"
             >
-              🏛️ Portal Universidad de Sonora (unison.mx) ↗
+              Universidad de Sonora
             </a>
-          </div>
-
-          <div className="glass-footer-shortcuts">
-            <span>
-              <kbd>Ctrl+K</kbd> Comandos
-            </span>
-            <span>
-              <kbd>↑↓</kbd> + <kbd>Tab</kbd> Autocompletar búsqueda
-            </span>
-            <span>
-              <kbd>Esc</kbd> Cerrar paneles
-            </span>
-          </div>
+            <span className="site-footer-year">© 2026</span>
+          </nav>
         </div>
       </footer>
 
@@ -564,7 +560,7 @@ export default function App() {
             setHomeTab('saved')
           }}
         >
-          <span className="mobile-dock-icon">🔖</span>
+          <IconBookmark size={17} />
           <span>Guardados{bookmarksCount > 0 ? ` (${bookmarksCount})` : ''}</span>
         </button>
 
@@ -573,20 +569,21 @@ export default function App() {
           className={`mobile-dock-item ${isMobileDrawerOpen ? 'active' : ''}`}
           onClick={() => setIsMobileDrawerOpen((prev) => !prev)}
         >
-          <span className="mobile-dock-icon">☰</span>
+          <IconMenu size={17} />
           <span>Menú</span>
         </button>
       </nav>
 
-      {/* Botón Flotante Glass para Volver Arriba */}
+      {/* Botón Flotante para Volver Arriba */}
       {showScrollTop && (
         <button
           type="button"
           className="scroll-top-fab"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           title="Subir al inicio de la página"
+          aria-label="Subir al inicio de la página"
         >
-          ↑
+          <IconArrowUp size={18} />
         </button>
       )}
 

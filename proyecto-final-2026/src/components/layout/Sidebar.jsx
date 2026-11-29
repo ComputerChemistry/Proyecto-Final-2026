@@ -1,18 +1,18 @@
 import { useState } from 'react'
 import {
+  IconBookmark,
+  IconClose,
   IconFlame,
+  IconGlobe,
+  IconHome,
   IconLogo,
   IconPlus,
   IconSearch,
-  IconSparkles,
   IconUnisonLogo,
   LCC_OFFICIAL_URL,
   SubforumEmblem,
   UNISON_OFFICIAL_URL,
-  UserAvatar,
 } from '../ui/ForumIcons'
-
-const MEDALS = ['🥇', '🥈', '🥉']
 
 export default function Sidebar({
   subforums = [],
@@ -39,55 +39,23 @@ export default function Sidebar({
 
   return (
     <aside className={`sidebar ${isMobileOpen ? 'sidebar-mobile-open' : ''}`}>
-      {/* Cabecera del Cajón Móvil (Solo visible en <= 860px) */}
       <div className="mobile-drawer-header">
-        <strong>🌐 Menú y Comunidades</strong>
+        <strong className="drawer-header-brand">
+          <span>Navegación</span>
+        </strong>
         <button
           type="button"
           className="mobile-drawer-close"
           onClick={onCloseMobile}
           aria-label="Cerrar menú lateral"
         >
-          ✕
+          <IconClose size={15} />
         </button>
       </div>
 
-      {/* Tarjeta Oficial de la Carrera LCC UNISON (Redirige en 1 clic a https://cc.unison.mx/) */}
-      <a
-        href={LCC_OFFICIAL_URL}
-        target="_blank"
-        rel="noreferrer"
-        className="sidebar-card lcc-career-banner-card"
-        title="Abrir página oficial de la Licenciatura en Ciencias de la Computación — UNISON (https://cc.unison.mx/)"
-      >
-        <IconLogo size={42} />
-        <div className="lcc-career-banner-info">
-          <span className="lcc-career-eyebrow">PORTAL DE LA CARRERA</span>
-          <strong>Ciencias de la Computación</strong>
-          <span className="lcc-career-url">cc.unison.mx ↗</span>
-        </div>
-      </a>
-
-      {/* Tarjeta Oficial de la Universidad de Sonora (Redirige en 1 clic a https://www.unison.mx/) */}
-      <a
-        href={UNISON_OFFICIAL_URL}
-        target="_blank"
-        rel="noreferrer"
-        className="sidebar-card unison-university-banner-card"
-        title="Abrir portal general de la Universidad de Sonora — Todo lo Iluminan (https://www.unison.mx/)"
-      >
-        <IconUnisonLogo size={42} />
-        <div className="lcc-career-banner-info">
-          <span className="unison-university-eyebrow">TODO LO ILUMINAN • 1942</span>
-          <strong>Universidad de Sonora</strong>
-          <span className="unison-university-url">www.unison.mx ↗</span>
-        </div>
-      </a>
-
-      {/* Tarjeta Glass 1: Navegación Principal + Comunidades */}
-      <div className="sidebar-card">
+      <div className="sidebar-flat-container">
         <div className="sidebar-section-header">
-          <span className="sidebar-section-title">Navegación</span>
+          <span className="sidebar-section-title">Vistas</span>
         </div>
 
         <ul className="sidebar-nav-list">
@@ -105,8 +73,8 @@ export default function Sidebar({
               }}
             >
               <span className="sidebar-nav-label">
-                <IconSparkles size={17} />
-                <span>Feed Principal (Para Ti)</span>
+                <IconHome size={17} />
+                <span>Publicaciones recientes</span>
               </span>
             </button>
           </li>
@@ -126,7 +94,7 @@ export default function Sidebar({
             >
               <span className="sidebar-nav-label">
                 <IconFlame size={17} />
-                <span>Populares (Más Likes)</span>
+                <span>Más votadas</span>
               </span>
             </button>
           </li>
@@ -145,10 +113,12 @@ export default function Sidebar({
               }}
             >
               <span className="sidebar-nav-label">
-                <span>🔖</span>
-                <span>Guardados / Favoritos</span>
+                <IconBookmark size={16} />
+                <span>Guardadas</span>
               </span>
-              <span className="sidebar-badge">{bookmarksCount}</span>
+              {bookmarksCount > 0 && (
+                <span className="sidebar-badge">{bookmarksCount}</span>
+              )}
             </button>
           </li>
 
@@ -166,8 +136,8 @@ export default function Sidebar({
               }}
             >
               <span className="sidebar-nav-label">
-                <span>🌐</span>
-                <span>Explorar Comunidades</span>
+                <IconGlobe size={16} />
+                <span>Directorio de subforos</span>
               </span>
             </button>
           </li>
@@ -177,25 +147,26 @@ export default function Sidebar({
 
         <div className="sidebar-section-header">
           <span className="sidebar-section-title">
-            Comunidades ({subforums.length})
+            Subforos ({subforums.length})
           </span>
           <button
             type="button"
-            className="btn-link"
+            className="sidebar-header-action"
             onClick={onOpenCreateSubforum}
-            title="Crear un nuevo subforo"
+            title="Crear nuevo subforo"
           >
-            + Crear
+            <IconPlus size={13} />
+            <span>Crear</span>
           </button>
         </div>
 
-        {subforums.length > 2 && (
+        {subforums.length > 4 && (
           <div className="sidebar-search-box">
             <IconSearch size={14} />
             <input
               type="search"
               className="sidebar-search-input"
-              placeholder="Filtrar r/subforo..."
+              placeholder="Filtrar subforo..."
               value={filterText}
               onChange={(e) => setFilterText(e.target.value)}
             />
@@ -203,7 +174,7 @@ export default function Sidebar({
         )}
 
         {filtered.length === 0 ? (
-          <p className="sidebar-empty">Sin resultados.</p>
+          <p className="sidebar-empty">Sin subforos registrados.</p>
         ) : (
           <ul className="sidebar-nav-list">
             {filtered.map((sub) => (
@@ -216,8 +187,10 @@ export default function Sidebar({
                   onClick={() => onSelectSubforum(sub.name)}
                 >
                   <span className="sidebar-nav-label">
-                    <SubforumEmblem name={sub.name} size={24} />
-                    <span className="sidebar-subforum-name">r/{sub.name}</span>
+                    <span className="sidebar-channel-hash" aria-hidden="true">
+                      #
+                    </span>
+                    <span className="sidebar-subforum-name">{sub.name}</span>
                   </span>
                   <span className="sidebar-badge">{sub.postCount}</span>
                 </button>
@@ -226,51 +199,80 @@ export default function Sidebar({
           </ul>
         )}
 
-        <button
-          type="button"
-          className="btn btn-primary btn-sm rail-full-btn"
-          onClick={onOpenCreateSubforum}
-        >
-          <IconPlus size={15} />
-          <span>Nuevo Subforo</span>
-        </button>
-      </div>
-
-      {/* Tarjeta Glass 2: Acceso 1-Clic a Perfiles de Usuarios con Podio */}
-      {authors.length > 0 && (
-        <div className="sidebar-card">
-          <div className="sidebar-section-header">
-            <span className="sidebar-section-title">
-              👤 Perfiles de Usuarios
-            </span>
-          </div>
-          <ul className="sidebar-nav-list" style={{ marginBottom: 0 }}>
-            {authors.map((a, idx) => (
-              <li key={a.name}>
-                <button
-                  type="button"
-                  className={`sidebar-nav-item ${
-                    activeAuthorName &&
-                    activeAuthorName.toLowerCase() === a.name.toLowerCase()
-                      ? 'active'
-                      : ''
-                  }`}
-                  onClick={() => onSelectAuthor && onSelectAuthor(a.name)}
-                  title={`Ver perfil e historial de publicaciones de u/${a.name}`}
-                >
-                  <span className="sidebar-nav-label">
-                    <UserAvatar name={a.name} size={22} />
-                    <span className="sidebar-subforum-name">
-                      {MEDALS[idx] ? `${MEDALS[idx]} ` : ''}u/{a.name}
+        {authors.length > 0 && (
+          <>
+            <div className="sidebar-divider" />
+            <div className="sidebar-section-header">
+              <span className="sidebar-section-title">
+                Filtrar por autor ({authors.length})
+              </span>
+            </div>
+            <ul className="sidebar-nav-list">
+              {authors.slice(0, 6).map((a) => (
+                <li key={a.name}>
+                  <button
+                    type="button"
+                    className={`sidebar-nav-item ${
+                      activeAuthorName &&
+                      activeAuthorName.toLowerCase() === a.name.toLowerCase()
+                        ? 'active'
+                        : ''
+                    }`}
+                    onClick={() => onSelectAuthor && onSelectAuthor(a.name)}
+                    title={`Ver las ${a.postCount} publicaciones firmadas por ${a.name}`}
+                  >
+                    <span className="sidebar-nav-label">
+                      <span className="sidebar-author-dot" aria-hidden="true" />
+                      <span className="sidebar-subforum-name">{a.name}</span>
                     </span>
-                  </span>
-                  <span className="sidebar-badge">{a.postCount} posts</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+                    <span className="sidebar-badge">{a.postCount}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
+        <div className="sidebar-divider" />
+
+        <div className="sidebar-section-header">
+          <span className="sidebar-section-title">Institucional</span>
         </div>
-      )}
+        <ul className="sidebar-nav-list">
+          <li>
+            <a
+              href={LCC_OFFICIAL_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="sidebar-nav-item sidebar-resource-link"
+              title="Portal oficial de Ciencias de la Computación — UNISON"
+            >
+              <span className="sidebar-nav-label">
+                <IconLogo size={20} />
+                <span className="sidebar-subforum-name">
+                  Ciencias de la Computación
+                </span>
+              </span>
+            </a>
+          </li>
+          <li>
+            <a
+              href={UNISON_OFFICIAL_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="sidebar-nav-item sidebar-resource-link"
+              title="Portal de la Universidad de Sonora"
+            >
+              <span className="sidebar-nav-label">
+                <IconUnisonLogo size={20} />
+                <span className="sidebar-subforum-name">
+                  Universidad de Sonora
+                </span>
+              </span>
+            </a>
+          </li>
+        </ul>
+      </div>
     </aside>
   )
 }

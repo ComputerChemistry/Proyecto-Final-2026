@@ -1,11 +1,18 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import Modal from '../ui/Modal'
 import {
+  IconCards,
+  IconClose,
+  IconGlobe,
   IconLogo,
+  IconMenu,
   IconPalette,
   IconPlus,
   IconSearch,
+  IconSparkles,
+  IconTheater,
   IconUnisonLogo,
+  IconUser,
   LCC_OFFICIAL_URL,
   SubforumEmblem,
   UNISON_OFFICIAL_URL,
@@ -15,90 +22,39 @@ import { getSavedAuthor, saveAuthor } from '../../utils/storage'
 
 export const PALETTES = [
   {
-    id: 'tokyo-night',
-    shortLabel: 'Tokyo Night',
-    label: '🌆 Tokyo Night',
-    dot: '#7aa2f7',
-    colors: ['#1a1b26', '#7aa2f7', '#bb9af7', '#9ece6a'],
-    desc: 'Cristal oscuro japonés moderno con destellos índigo y violeta',
+    id: 'dark',
+    shortLabel: 'Modo Oscuro',
+    label: 'Modo Oscuro',
+    dot: '#0ea5e9',
+    colors: ['#0c1017', '#131923', '#0ea5e9'],
+    desc: 'Tema oscuro uniforme de alto contraste',
   },
   {
-    id: 'lcc-unison',
-    shortLabel: 'LCC UNISON',
-    label: '🦅 LCC UNISON',
-    dot: '#009fe3',
-    colors: ['#07111e', '#009fe3', '#f5a800', '#0055a5'],
-    desc: 'Azul oficial Ciencias de la Computación y Dorado UNISON',
-  },
-  {
-    id: 'reddit-dark',
-    shortLabel: 'Reddit Glass',
-    label: '🔥 Reddit Glass',
-    dot: '#ff4500',
-    colors: ['#0e1113', '#ff4500', '#7193ff', '#46d160'],
-    desc: 'Oscuro oficial de Reddit con paneles translúcidos y Orangered',
-  },
-  {
-    id: 'gruvbox-dark',
-    shortLabel: 'Gruvbox Dark',
-    label: '🦊 Gruvbox Dark',
-    dot: '#fe8019',
-    colors: ['#282828', '#fe8019', '#fabd2f', '#b8bb26'],
-    desc: 'Cálido retro translúcido para sesiones largas',
-  },
-  {
-    id: 'catppuccin',
-    shortLabel: 'Catppuccin',
-    label: '🐾 Catppuccin Mocha',
-    dot: '#cba6f7',
-    colors: ['#1e1e2e', '#cba6f7', '#89b4fa', '#a6e3a1'],
-    desc: 'Cristal pastel nocturno suave',
-  },
-  {
-    id: 'dracula',
-    shortLabel: 'Dracula Pro',
-    label: '🧛 Dracula Pro',
-    dot: '#bd93f9',
-    colors: ['#282a36', '#bd93f9', '#ff79c6', '#50fa7b'],
-    desc: 'Púrpura vampiro clásico con acentos rosa y cian neón',
-  },
-  {
-    id: 'nord',
-    shortLabel: 'Nord Polar',
-    label: '❄️ Nord Polar',
-    dot: '#88c0d0',
-    colors: ['#2e3440', '#88c0d0', '#81a1c1', '#a3be8c'],
-    desc: 'Azul ártico escandinavo de contraste suave',
-  },
-  {
-    id: 'synthwave',
-    shortLabel: 'Cyberpunk 84',
-    label: '🕹️ Cyberpunk 84',
-    dot: '#ff2a85',
-    colors: ['#0f071e', '#ff2a85', '#00f0ff', '#00f5a0'],
-    desc: 'Neón magenta y cian eléctrico retro-futurista',
-  },
-  {
-    id: 'reddit-light',
-    shortLabel: 'Reddit Light',
-    label: '☀️ Reddit Daylight',
-    dot: '#ff4500',
-    colors: ['#ffffff', '#ff4500', '#0079d3', '#edeff1'],
-    desc: 'Cristal claro estilo Reddit oficial',
-  },
-  {
-    id: 'gruvbox-light',
-    shortLabel: 'Gruvbox Light',
-    label: '📜 Gruvbox Paper',
-    dot: '#d65d0e',
-    colors: ['#fbf1c7', '#d65d0e', '#b57614', '#79740e'],
-    desc: 'Pergamino cálido descansado para la vista',
+    id: 'light',
+    shortLabel: 'Modo Claro',
+    label: 'Modo Claro',
+    dot: '#0284c7',
+    colors: ['#f3f6fa', '#ffffff', '#0284c7'],
+    desc: 'Tema claro uniforme para lectura diurna',
   },
 ]
 
 export const LAYOUT_MODES = [
-  { id: 'reddit', label: 'Tarjetas Glass', desc: 'Tarjetas ricas con escenario multimedia' },
-  { id: 'compact', label: 'Compacto', desc: 'Vista densa de filas para lectura rápida' },
+  {
+    id: 'reddit',
+    label: 'Editorial Stream',
+    desc: 'Tarjetas dinámicas con silueta visual adaptada por categoría y escenario multimedia',
+  },
+  {
+    id: 'bento',
+    label: 'Bento Box Grid',
+    desc: 'Mosaico modular asimétrico de 2 columnas con tarjetas destacadas',
+  },
+  {
+    id: 'compact',
+    label: 'Terminal Compacto',
+    desc: 'Vista técnica densa de filas para exploración rápida de hilos',
+  },
 ]
 
 /**
@@ -348,58 +304,112 @@ export default function Navbar({
 
   return (
     <>
-      <header className="glass-navbar">
-        <div className="glass-navbar-inner">
-          {/* Izquierda: Botón Menú Móvil + Logo Oficial LCC (https://cc.unison.mx/) + Escudo UNISON (https://www.unison.mx/) */}
-          <div className="navbar-brand-group">
-            <button
-              type="button"
-              className="mobile-menu-trigger-btn"
-              onClick={onToggleMobileMenu}
-              aria-label="Abrir menú de comunidades y perfiles"
-              title="Menú de comunidades y perfiles"
-            >
-              ☰
-            </button>
-            <IconLogo size={40} linkToCareer />
-            <IconUnisonLogo size={34} linkToUniversity />
+      <header className="apple-nav-stack">
+        {/* Fila 1: Apple Global Nav (44px, Surface Black #000000, enlaces en 12px) */}
+        <nav className="apple-global-nav" aria-label="Barra global institucional">
+          <div className="apple-global-nav-inner">
+            <div className="apple-global-left">
+              <button
+                type="button"
+                className="apple-global-link"
+                onClick={onNavigateHome}
+              >
+                <IconLogo size={18} />
+                <span>LCC-chan</span>
+              </button>
+              <span className="apple-global-sep hide-mobile">/</span>
+              <button
+                type="button"
+                className="apple-global-link hide-mobile"
+                onClick={onNavigateHome}
+              >
+                Inicio
+              </button>
+              <button
+                type="button"
+                className="apple-global-link hide-mobile"
+                onClick={onOpenCreateSubforum}
+              >
+                Crear subforo
+              </button>
+              <a
+                href={LCC_OFFICIAL_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="apple-global-link hide-mobile"
+              >
+                Ciencias de la Computación ↗
+              </a>
+              <a
+                href={UNISON_OFFICIAL_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="apple-global-link hide-mobile"
+              >
+                UNISON ↗
+              </a>
+            </div>
 
-            <div className="navbar-brand-text">
+            <div className="apple-global-right">
+              <button
+                type="button"
+                className="apple-global-link hide-mobile"
+                onClick={onOpenCommandPalette}
+                title="Paleta de comandos (Ctrl + K)"
+              >
+                Comandos ⌘K
+              </button>
+              <button
+                type="button"
+                className="apple-global-link"
+                onClick={() =>
+                  onThemeChange(theme === 'light' ? 'dark' : 'light')
+                }
+                title={
+                  theme === 'light'
+                    ? 'Cambiar a Modo Oscuro'
+                    : 'Cambiar a Modo Claro'
+                }
+              >
+                <IconPalette size={13} />
+                <span>{theme === 'light' ? 'Modo Claro' : 'Modo Oscuro'}</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        {/* Fila 2: Apple Sub-Nav Frosted (52px, translúcida con backdrop-filter saturate(180%) blur(20px)) */}
+        <div className="glass-navbar apple-subnav-frosted">
+          <div className="glass-navbar-inner">
+            {/* Izquierda: Menú móvil + Wordmark Editorial LCC-chan en escala Tagline (21px/600) */}
+            <div className="navbar-brand-group">
+              <button
+                type="button"
+                className="mobile-menu-trigger-btn"
+                onClick={onToggleMobileMenu}
+                aria-label="Abrir menú lateral"
+                title="Menú"
+              >
+                <IconMenu size={18} />
+              </button>
+
               <div
-                className="brand-title"
+                className="navbar-brand-clickable"
                 onClick={onNavigateHome}
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') onNavigateHome()
                 }}
-                title="Volver al Feed Principal de LCC-chan"
+                title="Ir al inicio de LCC-chan"
               >
-                lcc-chan <span className="brand-tag">UNISON</span>
-              </div>
-              <div className="brand-dual-links">
-                <a
-                  href={LCC_OFFICIAL_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="brand-career-link"
-                  title="Portal oficial de Ciencias de la Computación (https://cc.unison.mx/)"
-                >
-                  cc.unison.mx ↗
-                </a>
-                <span className="brand-link-sep">•</span>
-                <a
-                  href={UNISON_OFFICIAL_URL}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="brand-unison-link"
-                  title="Portal general de la Universidad de Sonora (https://www.unison.mx/)"
-                >
-                  unison.mx ↗
-                </a>
+                <div className="brand-wordmark" aria-label="LCC-chan">
+                  <span className="brand-lcc-keycap">LCC</span>
+                  <span className="brand-chan-script">chan</span>
+                </div>
+                <span className="brand-dept-tag hide-mobile">Foro UNISON</span>
               </div>
             </div>
-          </div>
 
           {/* Centro: Buscador Global con Autocompletado en Vivo de Subforos, Usuarios y Posts */}
           <div className="reddit-navbar-center" ref={searchContainerRef}>
@@ -413,7 +423,7 @@ export default function Navbar({
                 ref={searchInputRef}
                 type="search"
                 className="reddit-search-input"
-                placeholder="Buscar o autocompletar r/subforos, u/usuarios o posts..."
+                placeholder="Buscar en LCC-chan..."
                 value={searchQuery || ''}
                 onFocus={() => setIsSearchFocused(true)}
                 onChange={(e) => {
@@ -433,7 +443,7 @@ export default function Navbar({
                   }}
                   title="Limpiar búsqueda"
                 >
-                  ✕
+                  <IconClose size={13} />
                 </button>
               )}
               <button
@@ -457,16 +467,18 @@ export default function Navbar({
                 <div className="autocomplete-tabs-bar">
                   <div className="autocomplete-tabs-group">
                     {[
-                      { id: 'all', label: '✨ Todo' },
+                      { id: 'all', label: 'Todo', icon: <IconSparkles size={12} /> },
                       {
                         id: 'subforums',
-                        label: `🌐 Subforos (${subforums.length})`,
+                        label: `Subforos (${subforums.length})`,
+                        icon: <IconGlobe size={12} />,
                       },
                       {
                         id: 'authors',
-                        label: `👤 Usuarios (${authors.length})`,
+                        label: `Usuarios (${authors.length})`,
+                        icon: <IconUser size={12} />,
                       },
-                      { id: 'posts', label: '📝 Posts' },
+                      { id: 'posts', label: 'Posts', icon: <IconCards size={12} /> },
                     ].map((tab) => (
                       <button
                         key={tab.id}
@@ -479,7 +491,8 @@ export default function Navbar({
                           setSearchScope(tab.id)
                         }}
                       >
-                        {tab.label}
+                        {tab.icon}
+                        <span>{tab.label}</span>
                       </button>
                     ))}
                   </div>
@@ -715,103 +728,64 @@ export default function Navbar({
             )}
           </div>
 
-          {/* Derecha: Botones de dimensión fija para que la barra superior nunca cambie de tamaño */}
+          {/* Derecha: Firma Pearl Capsule y CTA Action Blue Pill (#0066cc) */}
           <div className="reddit-navbar-right">
-            {displayAlias && (
-              <button
-                type="button"
-                className="glass-nav-pill nav-user-fixed-btn"
-                onClick={() => onSelectAuthor && onSelectAuthor(displayAlias)}
-                title={`Ver perfil e historial de publicaciones de u/${displayAlias}`}
-              >
-                <UserAvatar name={displayAlias} size={20} />
-                <span className="nav-btn-truncate hide-mobile">
-                  u/{displayAlias}
-                </span>
-              </button>
-            )}
-
             <button
               type="button"
               className="glass-nav-pill"
               onClick={() => {
-                setAliasInput(activeAlias)
+                setAliasInput(activeAlias || '')
                 setIsIdentityModalOpen(true)
               }}
-              title="Configurar tu alias activo para publicar y comentar"
+              title="Configurar tu firma por defecto para publicar y comentar sin cuenta"
             >
-              <span>👤</span>
-              <span className="hide-mobile">Alias</span>
-            </button>
-
-            <button
-              type="button"
-              className={`glass-nav-pill hide-mobile ${
-                isTheaterMode ? 'pill-bookmarked' : ''
-              }`}
-              onClick={onToggleTheaterMode}
-              title="Alternar Modo Teatro (Lectura Inmersiva a Pantalla Ancha)"
-            >
-              <span>{isTheaterMode ? '⤡ 3 Cols' : '⤢ Teatro'}</span>
-            </button>
-
-            <button
-              type="button"
-              className="glass-nav-pill nav-palette-fixed-btn"
-              onClick={() => setIsDesignModalOpen(true)}
-              title="Cambiar paleta de colores (10 temas disponibles)"
-            >
-              <span
-                className="theme-indicator-dot"
-                style={{ backgroundColor: currentPalette.dot }}
-              />
-              <IconPalette size={15} />
+              <IconUser size={14} />
               <span className="nav-btn-truncate hide-mobile">
-                {currentPalette.shortLabel}
+                Firma: {activeAlias || 'Anónimo'}
               </span>
             </button>
 
             <button
               type="button"
-              className="btn btn-secondary btn-sm hide-xs"
-              onClick={onOpenCreatePost}
-              title="Publicar un nuevo post"
-            >
-              <IconPlus size={16} />
-              <span className="hide-mobile">Publicar</span>
-            </button>
-
-            <button
-              type="button"
               className="btn btn-primary btn-sm"
-              onClick={onOpenCreateSubforum}
-              title="Crear un nuevo subforo (POST /subforums)"
+              onClick={onOpenCreatePost}
+              title="Crear una nueva publicación"
             >
-              <IconPlus size={16} />
-              <span>Subforo</span>
+              <IconPlus size={14} />
+              <span>Publicar</span>
             </button>
+          </div>
           </div>
         </div>
       </header>
 
-      {/* Modal de Identidad Activa */}
+      {/* Modal de Firma por Defecto (Sin Cuentas — Basado en el campo `author` de la API) */}
       <Modal
         isOpen={isIdentityModalOpen}
         onClose={() => setIsIdentityModalOpen(false)}
         size="sm"
-        title="Tu Alias e Identidad en LCC-chan"
-        subtitle="Elige el nombre de autor que se pre-llenará al publicar o comentar y marca tus publicaciones con la insignia TÚ."
+        title="Firma de Autor (Sin registro de cuenta)"
+        subtitle="El foro es abierto y no usa cuentas. Guarda aquí una firma opcional (1 a 50 caracteres) para pre-llenar el campo author al publicar o comentar."
       >
         <form onSubmit={handleSaveIdentity} className="form-stack">
           <div className="form-group">
-            <label className="form-label" htmlFor="active-alias-input">
-              Publicando como (<code>author</code>):
-            </label>
+            <div className="form-label-row">
+              <label className="form-label" htmlFor="active-alias-input">
+                Firma por defecto (<code>author</code>):
+              </label>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => setAliasInput('Anónimo')}
+              >
+                Usar &ldquo;Anónimo&rdquo;
+              </button>
+            </div>
             <input
               id="active-alias-input"
               type="text"
               className="form-input"
-              placeholder="Ej. Diego Torres"
+              placeholder="Escribe tu nombre, alias o Anónimo..."
               value={aliasInput}
               onChange={(e) => setAliasInput(e.target.value)}
               maxLength={50}
@@ -821,54 +795,37 @@ export default function Navbar({
           {authors.length > 0 && (
             <div className="form-group">
               <span className="form-label">
-                O selecciona un usuario existente para explorar su perfil:
+                Autores con publicaciones recientes (clic para ver sus posts):
               </span>
               <div className="filter-chips">
                 {authors.map((a) => (
                   <button
                     key={a.name}
                     type="button"
-                    className={`filter-chip ${
-                      aliasInput.toLowerCase() === a.name.toLowerCase()
-                        ? 'active'
-                        : ''
-                    }`}
-                    onClick={() => setAliasInput(a.name)}
+                    className="filter-chip"
+                    onClick={() => {
+                      setIsIdentityModalOpen(false)
+                      if (onSelectAuthor) onSelectAuthor(a.name)
+                    }}
                   >
-                    u/{a.name} ({a.postCount})
+                    {a.name} ({a.postCount})
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          <div className="modal-footer-split">
-            {aliasInput.trim() && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => {
-                  const clean = aliasInput.trim()
-                  saveAuthor(clean)
-                  setIsIdentityModalOpen(false)
-                  if (onSelectAuthor) onSelectAuthor(clean)
-                }}
-              >
-                Ver perfil de u/{aliasInput.trim()} →
-              </button>
-            )}
-            <div className="modal-footer-actions">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={() => setIsIdentityModalOpen(false)}
-              >
-                Cancelar
-              </button>
-              <button type="submit" className="btn btn-primary">
-                Guardar alias
-              </button>
-            </div>
+          <div className="modal-footer-actions">
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setIsIdentityModalOpen(false)}
+            >
+              Cancelar
+            </button>
+            <button type="submit" className="btn btn-primary">
+              Guardar firma
+            </button>
           </div>
         </form>
       </Modal>

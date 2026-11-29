@@ -31,12 +31,17 @@ export function saveAuthor(author) {
 }
 
 export function getSavedTheme() {
-  return localStorage.getItem(KEYS.THEME) || 'tokyo-night'
+  const saved = localStorage.getItem(KEYS.THEME)
+  if (saved === 'light' || saved === 'reddit-light' || saved === 'gruvbox-light') {
+    return 'light'
+  }
+  return 'dark'
 }
 
 export function saveTheme(theme) {
-  localStorage.setItem(KEYS.THEME, theme)
-  document.documentElement.setAttribute('data-theme', theme)
+  const normalized = theme === 'light' ? 'light' : 'dark'
+  localStorage.setItem(KEYS.THEME, normalized)
+  document.documentElement.setAttribute('data-theme', normalized)
 }
 
 export function getSavedLayout() {

@@ -45,14 +45,14 @@ export default function PostFiltersBar({
             className={`filter-chip ${filters.hasImage === 'true' ? 'active' : ''}`}
             onClick={() => updateField('hasImage', 'true')}
           >
-            🖼️ Solo con imagen
+            Solo con imagen
           </button>
           <button
             type="button"
             className={`filter-chip ${filters.hasImage === 'false' ? 'active' : ''}`}
             onClick={() => updateField('hasImage', 'false')}
           >
-            📄 Solo texto
+            Solo texto
           </button>
         </div>
 
