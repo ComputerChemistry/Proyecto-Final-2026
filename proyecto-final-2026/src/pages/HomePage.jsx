@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { getSubforums } from '../services/subforumsService'
 import {
   getPostsBySubforum,
@@ -58,9 +58,10 @@ export default function HomePage({
   const [editingPost, setEditingPost] = useState(null)
   const [deletingPost, setDeletingPost] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
-  const [visiblePostsCount, setVisiblePostsCount] = useState(10)
+  const [visiblePostsCount, setVisiblePostsCount] = useState(5)
   const [isSyncing, setIsSyncing] = useState(false)
   const [flairFilter, setFlairFilter] = useState('all')
+  const loadMoreRef = useRef(null)
 
   const fetchHomeData = useCallback(
     async (silent = false) => {
@@ -71,18 +72,27 @@ export default function HomePage({
           setIsSyncing(true)
         }
         setError(null)
-        const response = await getSubforums({ page, limit, sortBy, order })
-        const list = response.data || []
-        setSubforums(list)
-        setPagination(response.pagination || null)
-        if (onSubforumsLoaded) onSubforumsLoaded(list)
+        const [dirResponse, allSubResponse] = await Promise.all([
+          getSubforums({ page, limit, sortBy, order }),
+          getSubforums({
+            page: 1,
+            limit: 50,
+            sortBy: 'lastActivity',
+            order: 'desc',
+          }).catch(() => null),
+        ])
+        const list = dirResponse.data || []
+        const allSubs = allSubResponse?.data?.length ? allSubResponse.data : list
+        setSubforums(allSubs)
+        setPagination(dirResponse.pagination || null)
+        if (onSubforumsLoaded) onSubforumsLoaded(allSubs)
 
-        if (list.length > 0) {
+        if (allSubs.length > 0) {
           const postLists = await Promise.all(
-            list.map((s) =>
+            allSubs.map((s) =>
               getPostsBySubforum(s.name, {
                 page: 1,
-                limit: 20,
+                limit: 50,
                 sortBy: 'date',
                 order: 'desc',
               }).catch(() => ({ data: [] })),
@@ -214,6 +224,39 @@ export default function HomePage({
       }
       return new Date(b.createdAt) - new Date(a.createdAt)
     })
+
+  // Reiniciar conteo visible al cambiar de pestaña, filtro o búsqueda
+  useEffect(() => {
+    setVisiblePostsCount(5)
+  }, [activeTab, flairFilter, q])
+
+  // Infinite Scroll automático al bajar por el feed
+  useEffect(() => {
+    const sentinel = loadMoreRef.current
+    if (!sentinel || displayedPosts.length <= visiblePostsCount) return undefined
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisiblePostsCount(displayedPosts.length)
+      return undefined
+    }
+    let timerId = null
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          timerId = setTimeout(() => {
+            setVisiblePostsCount((prev) =>
+              Math.min(displayedPosts.length, prev + 4),
+            )
+          }, 140)
+        }
+      },
+      { rootMargin: '260px 0px', threshold: 0.01 },
+    )
+    observer.observe(sentinel)
+    return () => {
+      observer.disconnect()
+      if (timerId) clearTimeout(timerId)
+    }
+  }, [displayedPosts.length, visiblePostsCount])
 
   const filteredSubforums = q
     ? subforums.filter(
@@ -437,15 +480,21 @@ export default function HomePage({
                 </div>
               ))}
 
-              {displayedPosts.length > visiblePostsCount && (
-                <button
-                  type="button"
-                  className="btn btn-secondary load-more-feed-btn"
-                  onClick={() => setVisiblePostsCount((prev) => prev + 10)}
+              {displayedPosts.length > visiblePostsCount ? (
+                <div
+                  ref={loadMoreRef}
+                  className="infinite-scroll-sentinel"
+                  aria-live="polite"
                 >
-                  Cargar más publicaciones (quedan{' '}
-                  {displayedPosts.length - visiblePostsCount}) ↓
-                </button>
+                  <span className="infinite-scroll-pulse" aria-hidden="true" />
+                  <span>Cargando más publicaciones al bajar...</span>
+                </div>
+              ) : (
+                displayedPosts.length > 4 && (
+                  <div className="infinite-scroll-end">
+                    <span>Has llegado al final de las publicaciones</span>
+                  </div>
+                )
               )}
             </div>
           )}

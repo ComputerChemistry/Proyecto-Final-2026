@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { getSubforums } from '../services/subforumsService'
 import {
   getPostsBySubforum,
@@ -57,6 +57,8 @@ export default function UserProfilePage({
   const [editingPost, setEditingPost] = useState(null)
   const [deletingPost, setDeletingPost] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
+  const [visibleCount, setVisibleCount] = useState(4)
+  const profileSentinelRef = useRef(null)
 
   const fetchUserHistory = useCallback(async () => {
     try {
@@ -204,6 +206,35 @@ export default function UserProfilePage({
       return new Date(b.createdAt) - new Date(a.createdAt)
     })
 
+  useEffect(() => {
+    setVisibleCount(4)
+  }, [authorName, selectedSubforum, mediaFilter, sortBy])
+
+  useEffect(() => {
+    const sentinel = profileSentinelRef.current
+    if (!sentinel || filteredPosts.length <= visibleCount) return undefined
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleCount(filteredPosts.length)
+      return undefined
+    }
+    let timerId = null
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          timerId = setTimeout(() => {
+            setVisibleCount((prev) => Math.min(filteredPosts.length, prev + 4))
+          }, 140)
+        }
+      },
+      { rootMargin: '240px 0px', threshold: 0.01 },
+    )
+    observer.observe(sentinel)
+    return () => {
+      observer.disconnect()
+      if (timerId) clearTimeout(timerId)
+    }
+  }, [filteredPosts.length, visibleCount])
+
   return (
     <div className="page-container">
       {/* Cabecera limpia de filtro por Autor (Basada en el campo `author` de la API sin cuentas) */}
@@ -295,7 +326,7 @@ export default function UserProfilePage({
         />
       ) : (
         <div className={`posts-feed feed-layout-${layout}`}>
-          {filteredPosts.map((post, idx) => (
+          {filteredPosts.slice(0, visibleCount).map((post, idx) => (
             <div
               key={`${post.subforum}-${post.id}`}
               className={`animate-stagger feed-item-wrapper ${
@@ -316,6 +347,17 @@ export default function UserProfilePage({
               />
             </div>
           ))}
+
+          {filteredPosts.length > visibleCount && (
+            <div
+              ref={profileSentinelRef}
+              className="infinite-scroll-sentinel"
+              aria-live="polite"
+            >
+              <span className="infinite-scroll-pulse" aria-hidden="true" />
+              <span>Cargando más publicaciones al bajar...</span>
+            </div>
+          )}
         </div>
       )}
 

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   getSubforumByName,
   updateSubforumDescription,
@@ -55,12 +55,13 @@ export default function SubforumPage({
   const [editingPost, setEditingPost] = useState(null)
   const [deletingPost, setDeletingPost] = useState(null)
   const [deleteLoading, setDeleteLoading] = useState(false)
-  const [activeFlairFilter, setActiveFlairFilter] = useState('all')
+  const [visibleCount, setVisibleCount] = useState(4)
+  const subSentinelRef = useRef(null)
 
   // Al cambiar de subforo, reiniciar filtros
   useEffect(() => {
     setFilters(DEFAULT_FILTERS)
-    setActiveFlairFilter('all')
+    setVisibleCount(4)
   }, [subforumName])
 
   const loadSubforumAndPosts = useCallback(async () => {
@@ -173,6 +174,43 @@ export default function SubforumPage({
 
   const displayedPosts = posts
 
+  useEffect(() => {
+    setVisibleCount(4)
+  }, [
+    filters.page,
+    filters.limit,
+    filters.sortBy,
+    filters.order,
+    filters.hasImage,
+    filters.afterDate,
+    filters.beforeDate,
+  ])
+
+  useEffect(() => {
+    const sentinel = subSentinelRef.current
+    if (!sentinel || displayedPosts.length <= visibleCount) return undefined
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisibleCount(displayedPosts.length)
+      return undefined
+    }
+    let timerId = null
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          timerId = setTimeout(() => {
+            setVisibleCount((prev) => Math.min(displayedPosts.length, prev + 4))
+          }, 140)
+        }
+      },
+      { rootMargin: '240px 0px', threshold: 0.01 },
+    )
+    observer.observe(sentinel)
+    return () => {
+      observer.disconnect()
+      if (timerId) clearTimeout(timerId)
+    }
+  }, [displayedPosts.length, visibleCount])
+
   return (
     <div className="page-container">
       <SubforumHeader
@@ -224,7 +262,7 @@ export default function SubforumPage({
       ) : (
         <>
           <div className={`posts-feed feed-layout-${layout}`}>
-            {displayedPosts.map((post, idx) => (
+            {displayedPosts.slice(0, visibleCount).map((post, idx) => (
               <div
                 key={post.id}
                 className={`animate-stagger feed-item-wrapper ${
@@ -248,6 +286,17 @@ export default function SubforumPage({
                 />
               </div>
             ))}
+
+            {displayedPosts.length > visibleCount && (
+              <div
+                ref={subSentinelRef}
+                className="infinite-scroll-sentinel"
+                aria-live="polite"
+              >
+                <span className="infinite-scroll-pulse" aria-hidden="true" />
+                <span>Cargando más publicaciones al bajar...</span>
+              </div>
+            )}
           </div>
 
           <Pagination

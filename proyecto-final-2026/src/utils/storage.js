@@ -2,7 +2,7 @@ const KEYS = {
   AUTHOR: 'lcc_chan_signature_v2',
   LEGACY_AUTHOR: 'lcc_chan_last_author',
   THEME: 'lcc_chan_theme_v2',
-  LAYOUT: 'lcc_chan_layout_v2',
+  LAYOUT: 'lcc_chan_layout_v3',
   BOOKMARKS: 'lcc_chan_bookmarks_v1',
   RECENT_VIEWED: 'lcc_chan_recent_viewed_v1',
 }

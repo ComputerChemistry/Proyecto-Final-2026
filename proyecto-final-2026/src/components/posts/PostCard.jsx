@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import ReactionButtons from './ReactionButtons'
 import RichContentRenderer from '../ui/RichContentRenderer'
 import {
@@ -30,6 +30,17 @@ export const FLAIR_FILTER_OPTIONS = [
   { id: 'hot', label: 'Populares' },
 ]
 
+export function extractPostMediaUrl(post) {
+  if (!post) return null
+  const direct = (post.imageUrl || '').trim()
+  if (direct) return direct
+  const text = post.content || ''
+  const match = text.match(
+    /\bhttps?:\/\/[^\s<>"')]+\.(?:png|jpe?g|gif|webp|avif|svg)(?:\?[^\s<>"')]*)?/i,
+  )
+  return match ? match[0] : null
+}
+
 export function computePostFlairs(post) {
   if (!post) return []
   const flairs = []
@@ -37,7 +48,7 @@ export function computePostFlairs(post) {
   if (/[¿?]/.test(post.title || '')) {
     flairs.push({ id: 'question', label: 'Pregunta', variant: 'flair-slate' })
   }
-  if (post.imageUrl) {
+  if (extractPostMediaUrl(post)) {
     flairs.push({ id: 'media', label: 'Multimedia', variant: 'flair-slate' })
   }
   if (
@@ -94,6 +105,27 @@ export default function PostCard({
   const [copiedLink, setCopiedLink] = useState(false)
   const [isContentExpanded, setIsContentExpanded] = useState(false)
   const [activeAuthor, setActiveAuthor] = useState(getSavedAuthor)
+  const [isScrollVisible, setIsScrollVisible] = useState(false)
+  const cardRef = useRef(null)
+
+  useEffect(() => {
+    const el = cardRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsScrollVisible(true)
+      return undefined
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setIsScrollVisible(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '40px 0px', threshold: 0.06 },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   useEffect(() => {
     if (post) {
@@ -122,7 +154,8 @@ export default function PostCard({
 
   if (!post) return null
 
-  const imageBroken = Boolean(post.imageUrl && failedImageUrl === post.imageUrl)
+  const mediaUrl = extractPostMediaUrl(post)
+  const imageBroken = Boolean(mediaUrl && failedImageUrl === mediaUrl)
   const wasEdited =
     post.updatedAt && post.createdAt && post.updatedAt !== post.createdAt
   const isCurrentAuthor =
@@ -164,9 +197,10 @@ export default function PostCard({
   return (
     <>
       <article
+        ref={cardRef}
         className={`post-card layout-${layout} ${
           isDetailView ? 'post-card-detail' : ''
-        }`}
+        } ${isScrollVisible ? 'post-scroll-visible' : 'post-scroll-hidden'}`}
         onClick={handleOpenPost}
         onKeyDown={
           !isDetailView
@@ -305,7 +339,7 @@ export default function PostCard({
             </div>
 
             {/* 3° AL FINAL LA IMAGEN */}
-            {post.imageUrl && (
+            {mediaUrl && (
               <div
                 className="reddit-media-container"
                 onClick={(e) => e.stopPropagation()}
@@ -316,29 +350,32 @@ export default function PostCard({
                     onClick={() => setLightboxOpen(true)}
                   >
                     <img
-                      src={post.imageUrl}
+                      src={mediaUrl}
                       alt=""
                       aria-hidden="true"
+                      referrerPolicy="no-referrer"
+                      decoding="async"
                       className="reddit-media-backdrop"
                     />
                     <img
-                      src={post.imageUrl}
+                      src={mediaUrl}
                       alt={post.title}
+                      referrerPolicy="no-referrer"
+                      decoding="async"
                       className="reddit-media-foreground"
-                      loading="lazy"
-                      onError={() => setFailedImageUrl(post.imageUrl)}
+                      onError={() => setFailedImageUrl(mediaUrl)}
                     />
                   </div>
                 ) : (
                   <div className="post-image-fallback">
                     <span>No se pudo cargar la imagen externa</span>
                     <a
-                      href={post.imageUrl}
+                      href={mediaUrl}
                       target="_blank"
                       rel="noreferrer"
                       className="fallback-link"
                     >
-                      {post.imageUrl}
+                      {mediaUrl}
                     </a>
                   </div>
                 )}
@@ -399,7 +436,7 @@ export default function PostCard({
       </article>
 
       {/* Lightbox para ver la imagen del post en tamaño completo */}
-      {lightboxOpen && post.imageUrl && !imageBroken && (
+      {lightboxOpen && mediaUrl && !imageBroken && (
         <div
           className="modal-backdrop"
           onClick={() => setLightboxOpen(false)}
@@ -407,7 +444,12 @@ export default function PostCard({
           aria-modal="true"
         >
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
-            <img src={post.imageUrl} alt={post.title} className="lightbox-img" />
+            <img
+              src={mediaUrl}
+              alt={post.title}
+              referrerPolicy="no-referrer"
+              className="lightbox-img"
+            />
             <div className="lightbox-caption">
               <span>{post.title}</span>
               <button
