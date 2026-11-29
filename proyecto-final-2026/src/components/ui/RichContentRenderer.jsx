@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { IconCheck, IconCode } from './ForumIcons'
 
 function CodeBlock({ lang, code }) {
   const [copied, setCopied] = useState(false)
@@ -13,14 +14,24 @@ function CodeBlock({ lang, code }) {
   return (
     <div className="rich-code-block" onClick={(e) => e.stopPropagation()}>
       <div className="rich-code-header">
-        <span className="rich-code-lang">{lang || 'código'}</span>
+        <span className="rich-code-lang">
+          <IconCode size={12} />
+          <span>{lang || 'código'}</span>
+        </span>
         <button
           type="button"
           className="rich-code-copy"
           onClick={handleCopy}
           title="Copiar fragmento de código"
         >
-          {copied ? '✓ Copiado' : '📋 Copiar código'}
+          {copied ? (
+            <>
+              <IconCheck size={12} />
+              <span>Copiado</span>
+            </>
+          ) : (
+            <span>Copiar</span>
+          )}
         </button>
       </div>
       <pre className="rich-code-pre">
@@ -34,15 +45,14 @@ function CodeBlock({ lang, code }) {
  * Parsea texto en línea para convertir:
  * - `código inline`
  * - URLs (https://... o http://...) -> Píldoras de enlace externo clicables
- * - Menciones r/subforo -> Chip clicable al subforo
- * - Menciones u/autor o @autor -> Chip clicable al perfil del usuario
+ * - Menciones #subforo o r/subforo -> Chip clicable al subforo
+ * - Menciones @autor o u/autor -> Chip clicable para filtrar publicaciones del autor
  */
 function renderInlineTokens(text, { onSelectSubforum, onSelectAuthor }, keyPrefix = 't') {
   if (!text) return null
 
-  // Expresión regular combinada para `inline code`, URLs, r/subforo y u/usuario
   const tokenRegex =
-    /(`[^`\n]+`|https?:\/\/[^\s<>"')]+|(?:\b|^)r\/[a-z0-9-]{3,40}\b|(?:\b|^)u\/[A-Za-z0-9_ÁÉÍÓÚáéíóúñÑ-]{2,40}\b)/g
+    /(`[^`\n]+`|https?:\/\/[^\s<>"')]+|(?:^|\s)[#][a-z0-9-]{3,40}\b|\br\/[a-z0-9-]{3,40}\b|(?:^|\s)@[A-Za-z0-9_ÁÉÍÓÚáéíóúñÑ-]{2,40}\b|\bu\/[A-Za-z0-9_ÁÉÍÓÚáéíóúñÑ-]{2,40}\b)/g
 
   const parts = text.split(tokenRegex)
 
@@ -80,47 +90,53 @@ function renderInlineTokens(text, { onSelectSubforum, onSelectAuthor }, keyPrefi
           onClick={(e) => e.stopPropagation()}
           title={`Abrir enlace externo: ${part}`}
         >
-          <span>🔗 {hostLabel}</span>
-          <span className="ext-arrow">↗</span>
+          <span>{hostLabel}</span>
+          <span className="ext-arrow" aria-hidden="true">↗</span>
         </a>
       )
     }
 
-    // 3. Mención a subforo r/nombre
-    if (/^r\/[a-z0-9-]{3,40}$/.test(part)) {
-      const subName = part.slice(2)
+    // 3. Mención a subforo (#subforo o r/subforo)
+    const subMatch = part.match(/^(\s*)(?:#|r\/)([a-z0-9-]{3,40})$/)
+    if (subMatch) {
+      const [, leadingSpace, subName] = subMatch
       return (
-        <button
-          key={key}
-          type="button"
-          className="rich-mention-chip rich-mention-sub"
-          onClick={(e) => {
-            e.stopPropagation()
-            if (onSelectSubforum) onSelectSubforum(subName)
-          }}
-          title={`Ir al subforo r/${subName}`}
-        >
-          {part}
-        </button>
+        <span key={key}>
+          {leadingSpace}
+          <button
+            type="button"
+            className="rich-mention-chip rich-mention-sub"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (onSelectSubforum) onSelectSubforum(subName)
+            }}
+            title={`Ir al subforo #${subName}`}
+          >
+            #{subName}
+          </button>
+        </span>
       )
     }
 
-    // 4. Mención a usuario u/autor
-    if (/^u\/[A-Za-z0-9_ÁÉÍÓÚáéíóúñÑ-]{2,40}$/.test(part)) {
-      const authorName = part.slice(2)
+    // 4. Mención a autor (@autor o u/autor)
+    const authorMatch = part.match(/^(\s*)(?:@|u\/)([A-Za-z0-9_ÁÉÍÓÚáéíóúñÑ-]{2,40})$/)
+    if (authorMatch) {
+      const [, leadingSpace, authorName] = authorMatch
       return (
-        <button
-          key={key}
-          type="button"
-          className="rich-mention-chip rich-mention-user"
-          onClick={(e) => {
-            e.stopPropagation()
-            if (onSelectAuthor) onSelectAuthor(authorName)
-          }}
-          title={`Ver perfil de u/${authorName}`}
-        >
-          {part}
-        </button>
+        <span key={key}>
+          {leadingSpace}
+          <button
+            type="button"
+            className="rich-mention-chip rich-mention-user"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (onSelectAuthor) onSelectAuthor(authorName)
+            }}
+            title={`Filtrar publicaciones de ${authorName}`}
+          >
+            @{authorName}
+          </button>
+        </span>
       )
     }
 
@@ -135,7 +151,6 @@ export default function RichContentRenderer({
 }) {
   if (!content) return null
 
-  // Separar bloques de código ```lang ... ``` del resto del texto
   const blockRegex = /```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g
   const segments = []
   let lastIndex = 0
@@ -150,7 +165,7 @@ export default function RichContentRenderer({
     }
     segments.push({
       type: 'code',
-      lang: match[1] || 'code',
+      lang: match[1] || 'código',
       value: match[2].replace(/\n$/, ''),
     })
     lastIndex = blockRegex.lastIndex

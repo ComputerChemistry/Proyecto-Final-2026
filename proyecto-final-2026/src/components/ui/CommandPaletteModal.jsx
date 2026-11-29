@@ -1,6 +1,12 @@
 import { useState, useEffect, useMemo } from 'react'
 import { PALETTES } from '../layout/Navbar'
-import { IconSearch, SubforumEmblem } from './ForumIcons'
+import {
+  getSubforumDotColor,
+  IconBookmark,
+  IconHome,
+  IconPlus,
+  IconSearch,
+} from './ForumIcons'
 
 export default function CommandPaletteModal({
   isOpen,
@@ -16,82 +22,73 @@ export default function CommandPaletteModal({
   onThemeChange,
 }) {
   const [query, setQuery] = useState('')
+  const [activeIndex, setActiveIndex] = useState(0)
 
   useEffect(() => {
     if (isOpen) {
       setQuery('')
+      setActiveIndex(0)
     }
   }, [isOpen])
 
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        if (isOpen) {
-          onClose()
-        }
-      } else if (isOpen && e.key === 'Escape') {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
-
   const items = useMemo(() => {
-    const q = query.trim().toLowerCase()
+    const q = query.trim().replace(/^[#@]/, '').toLowerCase()
     const all = [
       {
         id: 'act-post',
-        group: 'Acciones Rápidas',
-        label: '+ Crear nueva Publicación (Post)',
+        group: 'Acciones',
+        label: 'Crear nueva publicación',
         badge: 'POST',
+        icon: 'plus',
         action: onOpenCreatePost,
       },
       {
         id: 'act-sub',
-        group: 'Acciones Rápidas',
-        label: '+ Crear nuevo Subforo (Comunidad)',
+        group: 'Acciones',
+        label: 'Crear nuevo subforo',
         badge: 'SUBFORO',
+        icon: 'plus',
         action: onOpenCreateSubforum,
       },
       {
         id: 'act-home',
-        group: 'Acciones Rápidas',
-        label: '🏠 Ir al Feed Principal (Para Ti)',
-        badge: 'HOME',
+        group: 'Acciones',
+        label: 'Ir a Publicaciones recientes',
+        badge: 'INICIO',
+        icon: 'home',
         action: onNavigateHome,
       },
       {
         id: 'act-saved',
-        group: 'Acciones Rápidas',
-        label: '🔖 Ver mis Publicaciones Guardadas',
-        badge: 'FAVORITOS',
+        group: 'Acciones',
+        label: 'Ver publicaciones guardadas',
+        badge: 'GUARDADOS',
+        icon: 'bookmark',
         action: onOpenSavedTab,
       },
       ...subforums.map((s) => ({
         id: `sub-${s.name}`,
-        group: 'Comunidades (Subforos)',
-        label: `r/${s.name}`,
+        group: 'Subforos',
+        label: `#${s.name}`,
         sub: s.description,
-        subforumName: s.name,
+        dotColor: getSubforumDotColor(s.name),
         badge: `${s.postCount} posts`,
         action: () => onSelectSubforum(s.name),
       })),
       ...authors.map((a) => ({
         id: `usr-${a.name}`,
-        group: 'Perfiles de Usuarios (1-Clic)',
-        label: `u/${a.name}`,
-        authorInitial: a.name.charAt(0).toUpperCase(),
-        badge: `${a.postCount} posts • 👍 ${a.totalLikes}`,
+        group: 'Autores recientes',
+        label: a.name,
+        isAuthor: true,
+        badge: `${a.postCount} posts`,
         action: () => onSelectAuthor(a.name),
       })),
       ...PALETTES.map((p) => ({
         id: `thm-${p.id}`,
-        group: 'Cambiar Paleta Visual',
-        label: `Tema: ${p.shortLabel}`,
+        group: 'Apariencia',
+        label: p.shortLabel,
         colorDot: p.dot,
-        badge: p.id,
+        badge: p.id === 'dark' ? 'Oscuro' : 'Claro',
         action: () => onThemeChange(p.id),
       })),
     ]
@@ -116,6 +113,32 @@ export default function CommandPaletteModal({
     onThemeChange,
   ])
 
+  useEffect(() => {
+    setActiveIndex(0)
+  }, [query])
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onClose()
+      } else if (e.key === 'ArrowDown' && items.length > 0) {
+        e.preventDefault()
+        setActiveIndex((prev) => (prev + 1) % items.length)
+      } else if (e.key === 'ArrowUp' && items.length > 0) {
+        e.preventDefault()
+        setActiveIndex((prev) => (prev - 1 + items.length) % items.length)
+      } else if (e.key === 'Enter' && items[activeIndex]) {
+        e.preventDefault()
+        items[activeIndex].action()
+        onClose()
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose, items, activeIndex])
+
   if (!isOpen) return null
 
   const groups = Array.from(new Set(items.map((i) => i.group)))
@@ -126,17 +149,18 @@ export default function CommandPaletteModal({
       onClick={onClose}
       role="dialog"
       aria-modal="true"
+      aria-label="Paleta de comandos rápidos"
     >
       <div
         className="cmd-palette-card"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="cmd-palette-search">
-          <IconSearch size={18} />
+          <IconSearch size={17} />
           <input
             type="search"
             className="cmd-palette-input"
-            placeholder="Escribe un comando, r/subforo, u/usuario o paleta..."
+            placeholder="Ir a #subforo, autor, acción o tema..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
@@ -155,36 +179,47 @@ export default function CommandPaletteModal({
                 <div className="cmd-group-title">{grp}</div>
                 {items
                   .filter((i) => i.group === grp)
-                  .map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      className="cmd-item"
-                      onClick={() => {
-                        item.action()
-                        onClose()
-                      }}
-                    >
-                      <div className="cmd-item-left">
-                        {item.subforumName && (
-                          <SubforumEmblem name={item.subforumName} size={22} />
-                        )}
-                        {item.authorInitial && (
-                          <span className="author-avatar author-avatar-sm">
-                            {item.authorInitial}
-                          </span>
-                        )}
-                        {item.colorDot && (
-                          <span
-                            className="reddit-theme-swatch"
-                            style={{ backgroundColor: item.colorDot }}
-                          />
-                        )}
-                        <span className="cmd-item-label">{item.label}</span>
-                      </div>
-                      <span className="cmd-item-badge">{item.badge}</span>
-                    </button>
-                  ))}
+                  .map((item) => {
+                    const flatIdx = items.findIndex((x) => x.id === item.id)
+                    const isActive = flatIdx === activeIndex
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        className={`cmd-item ${isActive ? 'active' : ''}`}
+                        onMouseEnter={() => setActiveIndex(flatIdx)}
+                        onClick={() => {
+                          item.action()
+                          onClose()
+                        }}
+                      >
+                        <div className="cmd-item-left">
+                          {item.icon === 'plus' && <IconPlus size={14} />}
+                          {item.icon === 'home' && <IconHome size={14} />}
+                          {item.icon === 'bookmark' && <IconBookmark size={14} />}
+                          {item.dotColor && (
+                            <span
+                              className="notion-sticker-dot"
+                              style={{ backgroundColor: item.dotColor }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          {item.isAuthor && (
+                            <span className="sidebar-author-dot" aria-hidden="true" />
+                          )}
+                          {item.colorDot && (
+                            <span
+                              className="reddit-theme-swatch"
+                              style={{ backgroundColor: item.colorDot }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <span className="cmd-item-label">{item.label}</span>
+                        </div>
+                        <span className="cmd-item-badge">{item.badge}</span>
+                      </button>
+                    )
+                  })}
               </div>
             ))
           )}

@@ -1,60 +1,64 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect } from 'react'
 import ReactionButtons from './ReactionButtons'
 import RichContentRenderer from '../ui/RichContentRenderer'
 import {
+  getSubforumDotColor,
+  IconBookmark,
+  IconCheck,
+  IconCode,
   IconComment,
   IconEdit,
+  IconFlame,
+  IconImage,
+  IconQuestion,
+  IconShare,
   IconTrash,
-  SubforumEmblem,
-  UserAvatar,
 } from '../ui/ForumIcons'
 import { formatDateTime, formatRelativeTime } from '../../utils/formatDate'
 import {
   addRecentlyViewedPost,
-  computeAuthorRank,
   getSavedAuthor,
   isPostBookmarked,
-  isPostRecentlyViewed,
   togglePostBookmark,
 } from '../../utils/storage'
 
 export const FLAIR_FILTER_OPTIONS = [
-  { id: 'all', label: '✨ Todos' },
-  { id: 'media', label: '🖼️ Multimedia' },
-  { id: 'tech', label: '💻 Código / Tech' },
-  { id: 'question', label: '❓ Preguntas' },
-  { id: 'hot', label: '🔥 Destacados' },
+  { id: 'all', label: 'Todos' },
+  { id: 'media', label: 'Multimedia' },
+  { id: 'tech', label: 'Código' },
+  { id: 'question', label: 'Preguntas' },
+  { id: 'hot', label: 'Populares' },
 ]
 
-/**
- * Detecta automáticamente las etiquetas visuales (Post Flairs estilo Reddit)
- * a partir del contenido, título, multimedia y reacciones del post.
- */
 export function computePostFlairs(post) {
   if (!post) return []
   const flairs = []
   const titleAndContent = `${post.title || ''} ${post.content || ''}`
-
   if (/[¿?]/.test(post.title || '')) {
-    flairs.push({ id: 'question', label: '❓ Pregunta / Duda', variant: 'flair-cyan' })
+    flairs.push({ id: 'question', label: 'Pregunta', variant: 'flair-slate' })
   }
   if (post.imageUrl) {
-    flairs.push({ id: 'media', label: '🖼️ Multimedia', variant: 'flair-purple' })
+    flairs.push({ id: 'media', label: 'Multimedia', variant: 'flair-slate' })
   }
   if (
-    /```|\b(react|vite|api|backend|frontend|js|javascript|css|html|mod|mods|fps|overclock|codigo|código|bug)\b/i.test(
+    /```|\b(react|vite|api|backend|frontend|js|javascript|css|html|codigo|código|bug)\b/i.test(
       titleAndContent,
     )
   ) {
-    flairs.push({ id: 'tech', label: '💻 Tech & Dev', variant: 'flair-emerald' })
+    flairs.push({ id: 'tech', label: 'Código', variant: 'flair-slate' })
   }
   if ((post.likes || 0) >= 2 || (post.commentCount || 0) >= 1) {
-    flairs.push({ id: 'hot', label: '🔥 Destacado', variant: 'flair-orange' })
+    flairs.push({ id: 'hot', label: 'Popular', variant: 'flair-slate' })
   }
-  if (flairs.length === 0) {
-    flairs.push({ id: 'discussion', label: '💬 Discusión', variant: 'flair-slate' })
-  }
-  return flairs.slice(0, 3)
+  return flairs
+}
+
+export function renderFlairIcon(flairId, size = 12) {
+  if (flairId === 'question') return <IconQuestion size={size} />
+  if (flairId === 'media') return <IconImage size={size} />
+  if (flairId === 'tech') return <IconCode size={size} />
+  if (flairId === 'hot') return <IconFlame size={size} />
+  return <IconComment size={size} />
 }
 
 export function postMatchesFlairFilter(post, filterId = 'all') {
@@ -64,13 +68,10 @@ export function postMatchesFlairFilter(post, filterId = 'all') {
 }
 
 /**
- * Tarjeta de Post con Glassmorphism Pro, Cursor Spotlight, Post Flairs de Colores,
- * Hover Preview Card para u/autor, Avatares Generativos SVG, Guardados y Compartir.
- *
- * Cumple estrictamente la regla visual de la sección 3 de la API:
- * 1° Primero el TÍTULO (title)
- * 2° Debajo el CONTENIDO EN TEXTO (content)
- * 3° Al final la IMAGEN (imageUrl, si no es null) con manejo de onError y vista ampliada (Lightbox).
+ * Tarjeta de publicación uniforme y original para LCC-chan:
+ * 1. Banda superior con etiqueta de subforo, autor, fecha y acciones de edición.
+ * 2. Cuerpo siguiendo el orden estricto de la API: 1° title -> 2° content -> 3° imageUrl.
+ * 3. Pie dividido con reacciones a la izquierda y utilidades (Guardar, Compartir) a la derecha.
  */
 export default function PostCard({
   post,
@@ -90,68 +91,46 @@ export default function PostCard({
   const [saved, setSaved] = useState(() =>
     post ? isPostBookmarked(post.subforum, post.id) : false,
   )
-  const [wasViewed, setWasViewed] = useState(() =>
-    post ? isPostRecentlyViewed(post.subforum, post.id) : false,
-  )
   const [copiedLink, setCopiedLink] = useState(false)
-  const [activeAuthor, setActiveAuthor] = useState(getSavedAuthor)
   const [isContentExpanded, setIsContentExpanded] = useState(false)
+  const [activeAuthor, setActiveAuthor] = useState(getSavedAuthor)
 
   useEffect(() => {
     if (post) {
       setSaved(isPostBookmarked(post.subforum, post.id))
-      setWasViewed(isPostRecentlyViewed(post.subforum, post.id))
     }
     const onBookmarksUpdate = () => {
       if (post) setSaved(isPostBookmarked(post.subforum, post.id))
     }
-    const onRecentViewedUpdate = () => {
-      if (post) setWasViewed(isPostRecentlyViewed(post.subforum, post.id))
-    }
     const onAuthorUpdate = (e) => setActiveAuthor(e.detail || '')
     window.addEventListener('lcc-bookmarks-changed', onBookmarksUpdate)
-    window.addEventListener('lcc-recent-viewed-changed', onRecentViewedUpdate)
     window.addEventListener('lcc-author-changed', onAuthorUpdate)
     return () => {
       window.removeEventListener('lcc-bookmarks-changed', onBookmarksUpdate)
-      window.removeEventListener('lcc-recent-viewed-changed', onRecentViewedUpdate)
       window.removeEventListener('lcc-author-changed', onAuthorUpdate)
     }
   }, [post])
 
-  const flairs = useMemo(() => computePostFlairs(post), [post])
-  const authorRank = useMemo(
-    () =>
-      computeAuthorRank({
-        netKarma: (post?.likes || 0) - (post?.dislikes || 0),
-        postCount: 2,
-      }),
-    [post],
-  )
+  useEffect(() => {
+    if (!lightboxOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightboxOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightboxOpen])
 
   if (!post) return null
 
   const imageBroken = Boolean(post.imageUrl && failedImageUrl === post.imageUrl)
   const wasEdited =
     post.updatedAt && post.createdAt && post.updatedAt !== post.createdAt
-  const isCurrentUser =
+  const isCurrentAuthor =
     Boolean(activeAuthor) &&
+    activeAuthor.trim().toLowerCase() !== 'anónimo' &&
+    activeAuthor.trim().toLowerCase() !== 'anonimo' &&
     Boolean(post.author) &&
     activeAuthor.trim().toLowerCase() === post.author.trim().toLowerCase()
-
-  const totalVotes = (post.likes || 0) + (post.dislikes || 0)
-  const approvalPct =
-    totalVotes > 0 ? Math.round(((post.likes || 0) / totalVotes) * 100) : 100
-  const readingMinutes = Math.max(
-    1,
-    Math.ceil(((post.content || '').split(/\s+/).length || 1) / 180),
-  )
-
-  const handleMouseMove = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    e.currentTarget.style.setProperty('--spot-x', `${e.clientX - rect.left}px`)
-    e.currentTarget.style.setProperty('--spot-y', `${e.clientY - rect.top}px`)
-  }
 
   const handleToggleSave = (e) => {
     e.stopPropagation()
@@ -177,19 +156,33 @@ export default function PostCard({
     }
   }
 
+  const rawText = post.content || ''
+  const isLongPost =
+    !isDetailView && (rawText.length > 460 || rawText.split('\n').length > 8)
+  const shouldClamp = isLongPost && !isContentExpanded
+
   return (
     <>
       <article
-        className={`post-card spotlight-card layout-${layout} ${
+        className={`post-card layout-${layout} ${
           isDetailView ? 'post-card-detail' : ''
         }`}
-        onMouseMove={handleMouseMove}
         onClick={handleOpenPost}
+        onKeyDown={
+          !isDetailView
+            ? (e) => {
+                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault()
+                  handleOpenPost()
+                }
+              }
+            : undefined
+        }
         role={!isDetailView ? 'button' : undefined}
         tabIndex={!isDetailView ? 0 : undefined}
       >
         <div className="post-main-column">
-          {/* Cabecera de metadatos: r/subforo + Botón 1-Clic con Hover Card para u/autor + Flairs */}
+          {/* Cabecera estructurada de la publicación */}
           <div className="post-meta-bar">
             <div className="post-author-info">
               {post.subforum && (
@@ -200,217 +193,160 @@ export default function PostCard({
                     e.stopPropagation()
                     if (onSelectSubforum) onSelectSubforum(post.subforum)
                   }}
-                  title={`Ir al subforo r/${post.subforum}`}
+                  title={`Ir al subforo #${post.subforum}`}
                 >
-                  <SubforumEmblem name={post.subforum} size={22} />
-                  <span>r/{post.subforum}</span>
+                  <span
+                    className="notion-sticker-dot"
+                    style={{ backgroundColor: getSubforumDotColor(post.subforum) }}
+                    aria-hidden="true"
+                  />
+                  <span>{post.subforum}</span>
                 </button>
               )}
 
-              {/* Contenedor con Hover Preview Card y Acceso 1-Clic al Perfil del Usuario */}
-              <div
-                className="author-hover-wrapper"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <button
-                  type="button"
-                  className="author-profile-pill"
-                  onClick={() => {
-                    if (onSelectAuthor && post.author) onSelectAuthor(post.author)
-                  }}
-                >
-                  <UserAvatar name={post.author} size={22} />
-                  <span className="post-author-name">u/{post.author}</span>
-                  <span
-                    className={`author-rank-micro ${authorRank.className}`}
-                    title={`Rango académico: ${authorRank.label}`}
-                  >
-                    {authorRank.icon}
-                  </span>
-                  {isCurrentUser && <span className="you-badge">TÚ</span>}
-                </button>
+              <span className="post-by-label">por</span>
 
-                {/* Mini-Tarjeta Flotante de Cristal al pasar el mouse (Hover Preview Card) */}
-                <div className="author-hover-card" role="tooltip">
-                  <div className="hover-card-top">
-                    <UserAvatar name={post.author} size={42} />
-                    <div className="hover-card-identity">
-                      <strong>u/{post.author}</strong>
-                      <span className={`author-rank-badge ${authorRank.className}`}>
-                        {authorRank.icon} {authorRank.label}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="hover-card-stats">
-                    <span>👍 {post.likes} likes en este post</span>
-                    <span>•</span>
-                    <span>r/{post.subforum}</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-sm hover-card-cta"
-                    onClick={() => {
-                      if (onSelectAuthor && post.author) onSelectAuthor(post.author)
-                    }}
-                  >
-                    Ver perfil e historial completo →
-                  </button>
-                </div>
-              </div>
+              <button
+                type="button"
+                className="author-profile-pill"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (onSelectAuthor && post.author) onSelectAuthor(post.author)
+                }}
+                title={`Filtrar publicaciones firmadas por ${post.author}`}
+              >
+                <span className="post-author-name">{post.author}</span>
+                {isCurrentAuthor && (
+                  <span className="author-self-tag" title="Coincide con tu firma activa">
+                    Tú
+                  </span>
+                )}
+              </button>
 
               <span className="meta-dot">•</span>
-              <span className="post-timestamp" title={formatDateTime(post.createdAt)}>
+
+              <span
+                className="post-timestamp"
+                title={formatDateTime(post.createdAt)}
+              >
                 {formatRelativeTime(post.createdAt)}
               </span>
-
-              <span className="post-reading-pill">⏱ {readingMinutes} min</span>
-
-              {wasViewed && !isDetailView && (
-                <span
-                  className="post-viewed-pill"
-                  title="Ya abriste esta publicación recientemente"
-                >
-                  ✓ Visto
-                </span>
-              )}
 
               {wasEdited && (
                 <span
                   className="post-edited-badge"
                   title={`Editado el ${formatDateTime(post.updatedAt)}`}
                 >
-                  editado
+                  (editado)
                 </span>
               )}
             </div>
 
-            <div className="post-id-actions" onClick={(e) => e.stopPropagation()}>
-              <span className="post-id-tag">#{post.id}</span>
-              {onEdit && (
-                <button
-                  type="button"
-                  className="btn-action-mini"
-                  onClick={() => onEdit(post)}
-                  title="Editar post (PATCH)"
-                >
-                  <IconEdit size={14} />
-                  <span>Editar</span>
-                </button>
-              )}
-              {onDelete && (
-                <button
-                  type="button"
-                  className="btn-action-mini btn-action-danger"
-                  onClick={() => onDelete(post)}
-                  title="Eliminar post (DELETE)"
-                >
-                  <IconTrash size={14} />
-                  <span>Eliminar</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Barra de Etiquetas Visuales de Colores (Post Flairs estilo Reddit) */}
-          <div className="post-flairs-row">
-            {flairs.map((f) => (
-              <span key={f.id} className={`post-flair-pill ${f.variant}`}>
-                {f.label}
-              </span>
-            ))}
-          </div>
-
-          {/* 1° PRIMERO EL TÍTULO */}
-          <h2 className="post-title">{post.title}</h2>
-
-          {/* 2° DEBAJO EL CONTENIDO EN TEXTO (Con colapsado inteligente para posts largos en el Feed) */}
-          {(() => {
-            const rawText = post.content || ''
-            const isLongPost =
-              !isDetailView &&
-              (rawText.length > 420 || rawText.split('\n').length > 7)
-            const shouldClamp = isLongPost && !isContentExpanded
-
-            return (
-              <div className="post-content-wrapper">
-                <div
-                  className={`post-content ${
-                    shouldClamp ? 'post-content-clamped' : ''
-                  }`}
-                >
-                  <RichContentRenderer
-                    content={post.content}
-                    onSelectSubforum={onSelectSubforum}
-                    onSelectAuthor={onSelectAuthor}
-                  />
-                </div>
-                {isLongPost && (
+            {(onEdit || onDelete) && (
+              <div
+                className="post-id-actions"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {onEdit && (
                   <button
                     type="button"
-                    className="post-expand-toggle-btn"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      setIsContentExpanded((prev) => !prev)
-                    }}
+                    className="btn-action-mini"
+                    onClick={() => onEdit(post)}
+                    title="Editar publicación"
                   >
-                    {isContentExpanded
-                      ? 'Mostrar menos ↑'
-                      : '📖 Leer publicación completa ↓'}
+                    <IconEdit size={14} />
+                    <span>Editar</span>
+                  </button>
+                )}
+                {onDelete && (
+                  <button
+                    type="button"
+                    className="btn-action-mini btn-action-danger"
+                    onClick={() => onDelete(post)}
+                    title="Eliminar publicación"
+                  >
+                    <IconTrash size={14} />
+                    <span>Eliminar</span>
                   </button>
                 )}
               </div>
-            )
-          })()}
+            )}
+          </div>
 
-          {/* 3° AL FINAL LA IMAGEN (Escenario con fondo desenfocado estilo Reddit + Lightbox + onError) */}
-          {post.imageUrl && (
-            <div
-              className="reddit-media-container"
-              onClick={(e) => e.stopPropagation()}
-            >
-              {!imageBroken ? (
-                <div
-                  className="reddit-media-stage"
-                  onClick={() => setLightboxOpen(true)}
+          <div className="post-body-inner">
+            {/* 1° PRIMERO EL TÍTULO */}
+            <h2 className="post-title">{post.title}</h2>
+
+            {/* 2° DEBAJO EL CONTENIDO EN TEXTO */}
+            <div className="post-content-wrapper">
+              <div
+                className={`post-content ${
+                  shouldClamp ? 'post-content-clamped' : ''
+                }`}
+              >
+                <RichContentRenderer
+                  content={post.content}
+                  onSelectSubforum={onSelectSubforum}
+                  onSelectAuthor={onSelectAuthor}
+                />
+              </div>
+              {isLongPost && (
+                <button
+                  type="button"
+                  className="post-expand-toggle-btn"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setIsContentExpanded((prev) => !prev)
+                  }}
                 >
-                  <img
-                    src={post.imageUrl}
-                    alt=""
-                    aria-hidden="true"
-                    className="reddit-media-backdrop"
-                  />
-                  <img
-                    src={post.imageUrl}
-                    alt={post.title}
-                    className="reddit-media-foreground"
-                    loading="lazy"
-                    onError={() => setFailedImageUrl(post.imageUrl)}
-                  />
-                  <button
-                    type="button"
-                    className="image-zoom-hint"
-                    onClick={() => setLightboxOpen(true)}
-                  >
-                    🔍 Ampliar imagen
-                  </button>
-                </div>
-              ) : (
-                <div className="post-image-fallback">
-                  <span>🖼️ No se pudo cargar la imagen externa</span>
-                  <a
-                    href={post.imageUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="fallback-link"
-                  >
-                    {post.imageUrl}
-                  </a>
-                </div>
+                  {isContentExpanded ? 'Mostrar menos' : 'Leer publicación completa'}
+                </button>
               )}
             </div>
-          )}
 
-          {/* Barra inferior de píldoras de acción estilo Reddit con Glassmorphism */}
+            {/* 3° AL FINAL LA IMAGEN */}
+            {post.imageUrl && (
+              <div
+                className="reddit-media-container"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {!imageBroken ? (
+                  <div
+                    className="reddit-media-stage"
+                    onClick={() => setLightboxOpen(true)}
+                  >
+                    <img
+                      src={post.imageUrl}
+                      alt=""
+                      aria-hidden="true"
+                      className="reddit-media-backdrop"
+                    />
+                    <img
+                      src={post.imageUrl}
+                      alt={post.title}
+                      className="reddit-media-foreground"
+                      loading="lazy"
+                      onError={() => setFailedImageUrl(post.imageUrl)}
+                    />
+                  </div>
+                ) : (
+                  <div className="post-image-fallback">
+                    <span>No se pudo cargar la imagen externa</span>
+                    <a
+                      href={post.imageUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="fallback-link"
+                    >
+                      {post.imageUrl}
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Pie de la tarjeta: Reacciones a la izquierda, utilidades a la derecha */}
           <div className="post-footer-bar">
             <div className="post-footer-left">
               <ReactionButtons
@@ -427,6 +363,7 @@ export default function PostCard({
                   e.stopPropagation()
                   if (!isDetailView && onOpenDetail) onOpenDetail(post.id)
                 }}
+                title="Ver comentarios"
               >
                 <IconComment size={15} />
                 <strong>{post.commentCount}</strong>
@@ -434,45 +371,28 @@ export default function PostCard({
                   {post.commentCount === 1 ? 'comentario' : 'comentarios'}
                 </span>
               </button>
+            </div>
 
+            <div className="post-footer-right" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 className={`reddit-action-pill ${saved ? 'pill-bookmarked' : ''}`}
                 onClick={handleToggleSave}
-                title={
-                  saved
-                    ? 'Quitar de tus publicaciones guardadas'
-                    : 'Guardar publicación en Favoritos'
-                }
+                title={saved ? 'Quitar de guardados' : 'Guardar publicación'}
               >
-                <span>{saved ? '🔖 Guardado' : '🔖 Guardar'}</span>
+                <IconBookmark size={14} filled={saved} />
+                <span>{saved ? 'Guardado' : 'Guardar'}</span>
               </button>
 
               <button
                 type="button"
                 className="reddit-action-pill"
                 onClick={handleShareLink}
-                title="Copiar enlace directo a esta publicación"
+                title="Copiar enlace"
               >
-                <span>{copiedLink ? '✓ Copiado' : '🔗 Compartir'}</span>
+                {copiedLink ? <IconCheck size={14} /> : <IconShare size={14} />}
+                <span>{copiedLink ? 'Copiado' : 'Compartir'}</span>
               </button>
-
-              {totalVotes > 0 && (
-                <span
-                  className="approval-ratio-pill"
-                  title="Porcentaje de likes sobre el total de reacciones"
-                >
-                  <span className="approval-dot" />
-                  {approvalPct}% positivo
-                </span>
-              )}
-            </div>
-
-            <div className="post-footer-right">
-              <span className="post-date-exact">{formatDateTime(post.createdAt)}</span>
-              {!isDetailView && (
-                <span className="post-open-link">Abrir hilo →</span>
-              )}
             </div>
           </div>
         </div>
@@ -495,7 +415,7 @@ export default function PostCard({
                 className="btn btn-secondary btn-sm"
                 onClick={() => setLightboxOpen(false)}
               >
-                Cerrar ✕
+                Cerrar
               </button>
             </div>
           </div>

@@ -14,9 +14,13 @@ import ErrorAlert from '../components/ui/ErrorAlert'
 import EmptyState from '../components/ui/EmptyState'
 import {
   CommunityBannerArt,
+  IconAward,
+  IconCards,
   IconComment,
+  IconEdit,
   IconFlame,
   IconImage,
+  IconShare,
   IconSparkles,
   IconUpvote,
   SubforumEmblem,
@@ -202,206 +206,73 @@ export default function UserProfilePage({
 
   return (
     <div className="page-container">
-      {/* Migas de pan */}
-      <div className="subforum-hero-breadcrumbs">
-        <button type="button" className="btn-breadcrumb" onClick={onBackHome}>
-          ← Volver al Feed Principal
-        </button>
-        <span className="breadcrumb-sep">/</span>
-        <span className="breadcrumb-current">Perfil de Usuario</span>
-        <span className="breadcrumb-sep">/</span>
-        <span className="breadcrumb-current">u/{authorName}</span>
-      </div>
-
-      {/* Tarjeta Hero Glassmorphic del Perfil del Usuario con Arte Vectorial Generativo */}
-      <section className="profile-hero-card spotlight-card border-beam-card animate-stagger">
-        <div className="profile-cover-banner">
-          <CommunityBannerArt seed={authorName} />
-          <div className="profile-cover-pattern" />
+      {/* Cabecera limpia de filtro por Autor (Basada en el campo `author` de la API sin cuentas) */}
+      <header className="workspace-header-bar">
+        <div className="workspace-title-block">
+          <div className="author-filter-title-row">
+            <h1 className="workspace-title">
+              Publicaciones de: <span className="author-highlight">{authorName}</span>
+            </h1>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={onBackHome}
+            >
+              ← Quitar filtro de autor
+            </button>
+          </div>
+          <span className="workspace-subtitle">
+            {userPosts.length}{' '}
+            {userPosts.length === 1 ? 'publicación' : 'publicaciones'} en{' '}
+            {activeCommunities.length}{' '}
+            {activeCommunities.length === 1 ? 'subforo' : 'subforos'} •{' '}
+            {totalLikes} likes • {totalCommentsReceived} comentarios
+            {latestPostDate
+              ? ` • Última actividad ${formatRelativeTime(latestPostDate)}`
+              : ''}
+          </span>
         </div>
 
-        <div className="profile-hero-body">
-          <div className="profile-identity-row">
-            <div className="profile-avatar-xl">
-              <UserAvatar name={authorName} size={74} />
-              <span className="profile-online-dot" title="Perfil activo" />
-            </div>
-
-            <div className="profile-title-block">
-              <div className="profile-name-row">
-                <h1 className="profile-username">u/{authorName}</h1>
-                <span className={`author-rank-badge ${authorRank.className}`}>
-                  {authorRank.icon} {authorRank.label}
-                </span>
-                <span className="profile-role-badge">
-                  <IconSparkles size={13} /> Autor de LCC-chan
-                </span>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ marginLeft: 'auto' }}
-                  onClick={() => {
-                    const url = `${window.location.origin}${window.location.pathname}#/u/${encodeURIComponent(
-                      authorName,
-                    )}`
-                    navigator.clipboard?.writeText(url)
-                    if (onNotify) onNotify(`🔗 Enlace al perfil u/${authorName} copiado`)
-                  }}
-                >
-                  🔗 Compartir Perfil
-                </button>
-              </div>
-              <p className="profile-bio-meta">
-                {latestPostDate ? (
-                  <>
-                    Última publicación {formatRelativeTime(latestPostDate)} • Primera
-                    actividad: {formatDateTime(firstPostDate)}
-                  </>
-                ) : (
-                  'Perfil de autor en la comunidad abierta LCC-chan'
-                )}
-              </p>
-            </div>
-          </div>
-
-          {/* Tarjetas KPI de Karma e Historial del Usuario */}
-          <div className="profile-kpi-grid">
-            <div className="profile-kpi-card">
-              <div className="profile-kpi-icon kpi-accent">
-                <IconFlame size={18} />
-              </div>
-              <div>
-                <strong className="profile-kpi-value">
-                  {netKarma >= 0 ? `+${netKarma}` : netKarma}
-                </strong>
-                <span className="profile-kpi-label">Karma Neto</span>
-              </div>
-            </div>
-
-            <div className="profile-kpi-card">
-              <div className="profile-kpi-icon kpi-primary">📝</div>
-              <div>
-                <strong className="profile-kpi-value">{userPosts.length}</strong>
-                <span className="profile-kpi-label">Publicaciones</span>
-              </div>
-            </div>
-
-            <div className="profile-kpi-card">
-              <div className="profile-kpi-icon kpi-success">
-                <IconUpvote size={18} />
-              </div>
-              <div>
-                <strong className="profile-kpi-value">
-                  {totalLikes}{' '}
-                  <small className="kpi-sub-pct">({approvalRate}%)</small>
-                </strong>
-                <span className="profile-kpi-label">Likes recibidos</span>
-              </div>
-            </div>
-
-            <div className="profile-kpi-card">
-              <div className="profile-kpi-icon kpi-secondary">
-                <IconComment size={18} />
-              </div>
-              <div>
-                <strong className="profile-kpi-value">
-                  {totalCommentsReceived}
-                </strong>
-                <span className="profile-kpi-label">Comentarios en sus posts</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Comunidades donde ha participado este usuario */}
-          {activeCommunities.length > 0 && (
-            <div className="profile-communities-bar">
-              <span className="profile-communities-label">
-                Comunidades donde publica:
-              </span>
-              <div className="profile-communities-chips">
-                <button
-                  type="button"
-                  className={`filter-chip ${
-                    selectedSubforum === 'all' ? 'active' : ''
-                  }`}
-                  onClick={() => setSelectedSubforum('all')}
-                >
-                  Todas ({userPosts.length})
-                </button>
-                {activeCommunities.map(([subName, count]) => (
-                  <button
-                    key={subName}
-                    type="button"
-                    className={`filter-chip profile-sub-chip ${
-                      selectedSubforum === subName ? 'active' : ''
-                    }`}
-                    onClick={() =>
-                      setSelectedSubforum((prev) =>
-                        prev === subName ? 'all' : subName,
-                      )
-                    }
-                  >
-                    <SubforumEmblem name={subName} size={18} />
-                    <span>r/{subName}</span>
-                    <span className="chip-count">{count}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* Barra de Filtros del Historial de Publicaciones */}
-      <div className="filters-panel">
-        <div className="filters-row-top">
-          <div className="profile-history-heading">
-            <h3>
-              🗂️ Historial de Publicaciones de <span>u/{authorName}</span>
-            </h3>
-            <span className="rail-badge">
-              {filteredPosts.length} de {userPosts.length} posts
-            </span>
-          </div>
-
-          <div className="filter-sort-group">
-            <div className="filter-chips">
-              <button
-                type="button"
-                className={`filter-chip ${mediaFilter === 'all' ? 'active' : ''}`}
-                onClick={() => setMediaFilter('all')}
-              >
-                Todos
-              </button>
-              <button
-                type="button"
-                className={`filter-chip ${mediaFilter === 'image' ? 'active' : ''}`}
-                onClick={() => setMediaFilter('image')}
-              >
-                <IconImage size={13} /> Con imagen
-              </button>
-              <button
-                type="button"
-                className={`filter-chip ${mediaFilter === 'text' ? 'active' : ''}`}
-                onClick={() => setMediaFilter('text')}
-              >
-                Solo texto
-              </button>
-            </div>
-
+        <div className="workspace-controls-row">
+          {activeCommunities.length > 1 && (
             <select
               className="select-input select-sm"
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              aria-label="Ordenar historial del usuario"
+              value={selectedSubforum}
+              onChange={(e) => setSelectedSubforum(e.target.value)}
+              aria-label="Filtrar por subforo"
             >
-              <option value="date">🕒 Más recientes primero</option>
-              <option value="likes">🔥 Más votados (Likes)</option>
-              <option value="comments">💬 Más comentados</option>
+              <option value="all">Todos los subforos ({userPosts.length})</option>
+              {activeCommunities.map(([subName, count]) => (
+                <option key={subName} value={subName}>
+                  #{subName} ({count})
+                </option>
+              ))}
             </select>
-          </div>
+          )}
+
+          <select
+            className="select-input select-sm"
+            value={mediaFilter}
+            onChange={(e) => setMediaFilter(e.target.value)}
+            aria-label="Filtrar por multimedia"
+          >
+            <option value="all">Todo tipo</option>
+            <option value="image">Con imagen</option>
+            <option value="text">Solo texto</option>
+          </select>
+
+          <select
+            className="select-input select-sm"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Ordenar publicaciones del autor"
+          >
+            <option value="date">Más recientes</option>
+            <option value="likes">Más votadas</option>
+            <option value="comments">Más comentadas</option>
+          </select>
         </div>
-      </div>
+      </header>
 
       <ErrorAlert error={error} onDismiss={() => setError(null)} />
 
@@ -414,8 +285,8 @@ export default function UserProfilePage({
       ) : filteredPosts.length === 0 ? (
         <EmptyState
           icon="👤"
-          title={`No hay publicaciones de u/${authorName} con estos filtros`}
-          description="Prueba seleccionando todas las comunidades o vuelve al feed principal."
+          title={`No hay publicaciones de ${authorName} con estos filtros`}
+          description="Prueba seleccionando todos los subforos o vuelve al feed principal."
           actionLabel="Ver todas las publicaciones"
           onAction={() => {
             setSelectedSubforum('all')
@@ -423,11 +294,13 @@ export default function UserProfilePage({
           }}
         />
       ) : (
-        <div className="posts-feed">
+        <div className={`posts-feed feed-layout-${layout}`}>
           {filteredPosts.map((post, idx) => (
             <div
               key={`${post.subforum}-${post.id}`}
-              className="animate-stagger"
+              className={`animate-stagger feed-item-wrapper ${
+                idx === 0 || Boolean(post.imageUrl) ? 'bento-span-featured' : ''
+              }`}
               style={{ '--stagger': idx }}
             >
               <PostCard
@@ -468,7 +341,7 @@ export default function UserProfilePage({
             <div className="confirm-post-box">
               <strong>{deletingPost.title}</strong>
               <span>
-                En r/{deletingPost.subforum} • Publicado por u/{deletingPost.author}
+                #{deletingPost.subforum} • por {deletingPost.author}
               </span>
             </div>
             <div className="modal-footer-actions">

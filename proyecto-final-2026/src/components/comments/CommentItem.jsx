@@ -1,5 +1,5 @@
 import RichContentRenderer from '../ui/RichContentRenderer'
-import { UserAvatar } from '../ui/ForumIcons'
+import { IconReply } from '../ui/ForumIcons'
 import { formatDateTime, formatRelativeTime } from '../../utils/formatDate'
 import { getSavedAuthor } from '../../utils/storage'
 
@@ -13,6 +13,8 @@ export default function CommentItem({
   const activeAuthor = getSavedAuthor()
   const isCurrentUser =
     Boolean(activeAuthor) &&
+    activeAuthor.trim().toLowerCase() !== 'anónimo' &&
+    activeAuthor.trim().toLowerCase() !== 'anonimo' &&
     Boolean(comment?.author) &&
     activeAuthor.trim().toLowerCase() === comment.author.trim().toLowerCase()
   const isOriginalPoster =
@@ -30,23 +32,22 @@ export default function CommentItem({
             onClick={() =>
               onSelectAuthor && comment.author && onSelectAuthor(comment.author)
             }
-            title={`Ver perfil e historial de u/${comment.author}`}
+            title={`Ver publicaciones firmadas por ${comment.author}`}
           >
-            <UserAvatar name={comment.author} size={20} />
-            <strong className="comment-author">u/{comment.author}</strong>
+            <strong className="comment-author">{comment.author}</strong>
             {isOriginalPoster && (
               <span
                 className="op-author-badge"
-                title="Autor original de esta publicación (Original Poster)"
+                title="Autor original de esta publicación"
               >
-                OP
+                Autor del hilo
               </span>
             )}
-            {isCurrentUser && <span className="you-badge">TÚ</span>}
+            {isCurrentUser && <span className="author-self-tag">Tú</span>}
           </button>
           <span className="meta-dot">•</span>
           <span className="comment-time" title={formatDateTime(comment.createdAt)}>
-            {formatRelativeTime(comment.createdAt)} ({formatDateTime(comment.createdAt)})
+            {formatRelativeTime(comment.createdAt)}
           </span>
         </div>
 
@@ -56,12 +57,15 @@ export default function CommentItem({
               type="button"
               className="comment-reply-btn"
               onClick={() => onReply(comment.author)}
-              title={`Responder mencionando a u/${comment.author}`}
+              title={`Responder citando a ${comment.author}`}
             >
-              ↩ Responder
+              <IconReply size={12} />
+              <span>Responder</span>
             </button>
           )}
-          <span className="comment-id">#{comment.id}</span>
+          <span className="comment-id">
+            #{String(comment.id).padStart(3, '0')}
+          </span>
         </div>
       </div>
       <div className="comment-content">

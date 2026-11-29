@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import {
   getSubforumByName,
   updateSubforumDescription,
@@ -15,10 +15,7 @@ import SubforumHeader from '../components/subforums/SubforumHeader'
 import SubforumFormModal from '../components/subforums/SubforumFormModal'
 import QuickPostComposer from '../components/posts/QuickPostComposer'
 import PostFiltersBar from '../components/posts/PostFiltersBar'
-import PostCard, {
-  FLAIR_FILTER_OPTIONS,
-  postMatchesFlairFilter,
-} from '../components/posts/PostCard'
+import PostCard from '../components/posts/PostCard'
 import PostFormModal from '../components/posts/PostFormModal'
 import Pagination from '../components/ui/Pagination'
 import Modal from '../components/ui/Modal'
@@ -109,19 +106,19 @@ export default function SubforumPage({
     const updated = await updateSubforumDescription(subforumName, description)
     setSubforum(updated)
     if (onSubforumUpdated) onSubforumUpdated()
-    if (onNotify) onNotify(`Descripción de r/${subforumName} actualizada`)
+    if (onNotify) onNotify(`Descripción de #${subforumName} actualizada`)
   }
 
   const handleCreateOrEditPost = async (payload) => {
     if (editingPost) {
       const updated = await updatePost(subforumName, editingPost.id, payload)
       setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
-      if (onNotify) onNotify(`Post #${updated.id} actualizado`)
+      if (onNotify) onNotify(`Publicación #${updated.id} actualizada`)
     } else {
       await createPost(subforumName, payload)
       await loadSubforumAndPosts()
       if (onSubforumUpdated) onSubforumUpdated()
-      if (onNotify) onNotify(`Nueva publicación creada en r/${subforumName}`)
+      if (onNotify) onNotify(`Publicación creada en #${subforumName}`)
     }
   }
 
@@ -129,7 +126,7 @@ export default function SubforumPage({
     await createPost(targetSub, payload)
     await loadSubforumAndPosts()
     if (onSubforumUpdated) onSubforumUpdated()
-    if (onNotify) onNotify(`Publicación creada en r/${targetSub}`)
+    if (onNotify) onNotify(`Publicación creada en #${targetSub}`)
   }
 
   const handleConfirmDelete = async () => {
@@ -174,19 +171,7 @@ export default function SubforumPage({
     }
   }
 
-  const flairCounts = useMemo(() => {
-    const counts = { all: posts.length }
-    for (const opt of FLAIR_FILTER_OPTIONS) {
-      if (opt.id === 'all') continue
-      counts[opt.id] = posts.filter((p) => postMatchesFlairFilter(p, opt.id)).length
-    }
-    return counts
-  }, [posts])
-
-  const displayedPosts = useMemo(
-    () => posts.filter((p) => postMatchesFlairFilter(p, activeFlairFilter)),
-    [posts, activeFlairFilter],
-  )
+  const displayedPosts = posts
 
   return (
     <div className="page-container">
@@ -215,47 +200,8 @@ export default function SubforumPage({
         onChangeFilters={setFilters}
         onResetFilters={() => {
           setFilters(DEFAULT_FILTERS)
-          setActiveFlairFilter('all')
         }}
       />
-
-      <div
-        className="flair-filter-bar"
-        role="toolbar"
-        aria-label="Filtrar publicaciones por categoría"
-      >
-        <div className="flair-filter-chips">
-          <span className="flair-filter-label">Tipo:</span>
-          {FLAIR_FILTER_OPTIONS.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              className={`flair-filter-chip ${
-                activeFlairFilter === opt.id ? 'active' : ''
-              }`}
-              onClick={() => setActiveFlairFilter(opt.id)}
-            >
-              <span>{opt.label}</span>
-              <span className="flair-chip-count">
-                {flairCounts[opt.id] ?? 0}
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          onClick={() => {
-            loadSubforumAndPosts()
-            if (onNotify) onNotify(`🔄 Subforo r/${subforumName} actualizado`)
-          }}
-          disabled={loading}
-          title="Sincronizar publicaciones más recientes de este subforo"
-        >
-          🔄 Actualizar
-        </button>
-      </div>
 
       <ErrorAlert error={error} onDismiss={() => setError(null)} />
 
@@ -277,11 +223,13 @@ export default function SubforumPage({
         />
       ) : (
         <>
-          <div className="posts-feed">
+          <div className={`posts-feed feed-layout-${layout}`}>
             {displayedPosts.map((post, idx) => (
               <div
                 key={post.id}
-                className="animate-stagger"
+                className={`animate-stagger feed-item-wrapper ${
+                  idx === 0 || Boolean(post.imageUrl) ? 'bento-span-featured' : ''
+                }`}
                 style={{ '--stagger': idx }}
               >
                 <PostCard
@@ -343,7 +291,7 @@ export default function SubforumPage({
           <div className="form-stack">
             <div className="confirm-post-box">
               <strong>{deletingPost.title}</strong>
-              <span>Publicado por u/{deletingPost.author}</span>
+              <span>Publicado por {deletingPost.author}</span>
             </div>
             <div className="modal-footer-actions">
               <button

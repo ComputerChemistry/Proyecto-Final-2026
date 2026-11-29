@@ -16,8 +16,14 @@ h1,
 h2,
 h3,
 h4,
-.brand-title {
-  font-family: 'Plus Jakarta Sans', var(--font-sans);
+.brand-title,
+.welcome-title,
+.post-title,
+.trending-card-title,
+.subforum-hero-title,
+.profile-username {
+  font-family: var(--font-display);
+  letter-spacing: -0.024em;
 }
 
 /* Superficies con Glassmorphism real (transparencias + desenfoque) */
@@ -3619,7 +3625,7 @@ h4,
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  animation: modalSpringIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalSmoothIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .autocomplete-tabs-bar {
@@ -4451,17 +4457,15 @@ h4,
   background: var(--accent-soft);
 }
 
-/* 6. Pie de Página Institucional Glassmorphism UNISON & LCC */
-.glass-institutional-footer {
-  margin-top: 28px;
+/* 6. Pie de Página Limpio y Minimalista */
+.site-footer {
+  margin-top: auto;
   border-top: 1px solid var(--border-color);
-  background: var(--bg-navbar);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  padding: 18px 20px;
+  background: var(--bg-canvas);
+  padding: 18px 28px;
 }
 
-.glass-footer-inner {
+.site-footer-inner {
   max-width: 1440px;
   margin: 0 auto;
   display: flex;
@@ -4471,76 +4475,73 @@ h4,
   flex-wrap: wrap;
 }
 
-.glass-footer-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.glass-footer-titles {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.glass-footer-titles strong {
-  font-size: 0.86rem;
-  color: var(--text-primary);
-}
-
-.glass-footer-titles span {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-}
-
-.glass-footer-links {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.site-footer-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
-.footer-portal-pill {
+.site-footer-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.site-footer-lcc {
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: var(--text-primary);
+}
+
+.site-footer-chan {
+  font-family: var(--font-editorial, Georgia, serif);
+  font-style: italic;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.site-footer-sep {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.site-footer-copy {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.site-footer-nav {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-color);
-  color: var(--text-primary);
-  font-size: 0.77rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: all 0.18s ease;
-}
-
-.footer-portal-pill:hover {
-  border-color: #009fe3;
-  transform: translateY(-2px);
-}
-
-.footer-portal-unison:hover {
-  border-color: #f5a800;
-}
-
-.glass-footer-shortcuts {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 0.74rem;
-  color: var(--text-muted);
+  gap: 18px;
   flex-wrap: wrap;
 }
 
-.glass-footer-shortcuts kbd {
+.site-footer-link {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.14s ease;
+}
+
+.site-footer-link:hover {
+  color: var(--text-primary);
+}
+
+.site-footer-year {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--bg-surface-elevated);
-  border: 1px solid var(--border-color);
-  color: var(--text-secondary);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 
@@ -4847,8 +4848,8 @@ h4,
     box-shadow: 0 4px 12px var(--accent-soft);
   }
 
-  .glass-institutional-footer {
-    padding: 14px 12px 76px !important;
+  .site-footer {
+    padding: 16px 16px 76px !important;
   }
 
   .scroll-top-fab {
@@ -5344,15 +5345,11 @@ h4,
     width: 100%;
   }
 
-  /* 10. Footer Institucional Compacto en Móvil */
-  .glass-footer-inner {
+  /* 10. Footer Compacto en Móvil */
+  .site-footer-inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px !important;
-  }
-
-  .glass-footer-shortcuts {
-    display: none !important;
+    gap: 8px !important;
   }
 }
 
@@ -5418,3 +5415,1187 @@ h4,
   font-weight: 800 !important;
   border-radius: var(--radius-md) !important;
 }
+
+/* ==========================================================================
+   17. LCC-CHAN × APPLE DESIGN SYSTEM (DESIGN.MD + IMPECCABLE)
+       - Navegación Apple de 2 filas: Global Nav (44px, #000000, 12px) + Sub-Nav Frosted (52px, saturate(180%) blur(20px))
+       - Tipografía SF Pro Display / SF Pro Text: Cuerpo a 17px (1.47, -0.374px), titulares weight 600 (sin weight 500)
+       - Gramática de radios Apple: Tarjetas store-utility-card (18px, padding 24px), Pearl Capsules (11px), Compact Utility (8px), Action Blue Pill (#0066cc / 9999px)
+       - Sombra única reservada a fotografía (3px 5px 30px rgba(0,0,0,0.22)) y micro-interacción activa scale(0.95)
+   ========================================================================== */
+
+/* 1. Lienzo Editorial, Tipografía SF Pro (17px body, escalón 300/400/600/700) y Scrollbars */
+.bg-ambient-canvas,
+.ambient-canvas,
+.border-beam-card::after,
+.spotlight-card::before {
+  display: none !important;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  font-feature-settings: 'ss03' 1;
+}
+
+h1,
+h2,
+h3,
+h4,
+.workspace-title,
+.post-title,
+.subforum-title {
+  font-family: var(--font-display);
+  font-weight: 600 !important;
+  font-feature-settings: 'ss03' 1;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+html,
+body,
+.sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 999px;
+}
+
+.sidebar:hover::-webkit-scrollbar-thumb {
+  background: var(--border-hover);
+}
+
+/* Micro-interacción universal Apple en estado activo (DESIGN.md línea 497) */
+button:active,
+.btn:active,
+.reddit-feed-tab:active,
+.filter-chip:active,
+.reddit-action-pill:active,
+.reddit-vote-btn:active,
+.glass-nav-pill:active {
+  transform: scale(0.95) !important;
+}
+
+/* 2. Navegación Apple de 2 Filas: Global Nav (44px) + Sub-Nav Frosted (52px) */
+.apple-nav-stack {
+  position: sticky;
+  top: 0;
+  z-index: 130;
+  display: flex;
+  flex-direction: column;
+}
+
+.apple-global-nav {
+  height: 44px;
+  min-height: 44px;
+  background: var(--bg-global-nav);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  color: #f5f5f7;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.apple-global-nav-inner {
+  max-width: 1180px;
+  height: 44px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.apple-global-left,
+.apple-global-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.apple-global-sep {
+  color: rgba(255, 255, 255, 0.24);
+  font-size: 12px;
+  margin: 0 -10px;
+}
+
+.apple-global-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: none;
+  padding: 4px 0;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.12px;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.apple-global-link:hover {
+  color: #ffffff;
+}
+
+/* Fila 2: Sub-Nav Frosted (52px, saturate(180%) blur(20px)) */
+.glass-navbar.apple-subnav-frosted {
+  position: relative !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  background: var(--bg-subnav-frosted) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  box-shadow: none !important;
+}
+
+.glass-navbar-inner {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  height: 52px !important;
+  padding: 0 24px !important;
+}
+
+.navbar-brand-clickable {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* Wordmark LCC-chan en escala Apple Tagline (21px / 600 + Editorial Airy Contrast) */
+.brand-wordmark {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  user-select: none;
+}
+
+.brand-lcc-keycap {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.19;
+  color: var(--text-primary);
+  background: transparent;
+  padding: 0;
+}
+
+.brand-chan-script {
+  font-family: var(--font-editorial);
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--accent-link);
+}
+
+.brand-dept-tag {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: -0.08px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-pearl-capsule);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+}
+
+/* Buscador Apple search-input (DESIGN.md: rounded.pill, 1px rgba(0,0,0,0.08), focus 2px #0071e3) */
+.reddit-search-pill {
+  height: 35px !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border-color) !important;
+  padding: 0 14px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, outline 0.15s ease !important;
+}
+
+.reddit-search-pill:focus-within {
+  border-color: var(--accent-focus) !important;
+  outline: 2px solid var(--accent-focus) !important;
+  outline-offset: -1px;
+  box-shadow: none !important;
+}
+
+.reddit-search-input {
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+}
+
+/* Cápsula Pearl Button para acciones secundarias (DESIGN.md button-pearl-capsule: rounded.md 11px, 14px) */
+.glass-nav-pill {
+  background: var(--bg-pearl-capsule) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  height: 34px !important;
+  padding: 0 13px !important;
+  color: var(--text-secondary) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  box-shadow: none !important;
+}
+
+.glass-nav-pill:hover {
+  background: var(--bg-surface-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+/* CTA Primario Action Blue Pill (#0066cc) — DESIGN.md button-primary */
+.nav-pill-create,
+.btn-primary {
+  background: var(--accent) !important;
+  color: var(--accent-text) !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 8px 18px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  box-shadow: none !important;
+}
+
+.nav-pill-create:hover,
+.btn-primary:hover {
+  background: var(--accent-hover) !important;
+  color: var(--accent-text) !important;
+  box-shadow: none !important;
+}
+
+.nav-pill-create:focus-visible,
+.btn-primary:focus-visible {
+  outline: 2px solid var(--accent-focus) !important;
+  outline-offset: 2px;
+}
+
+/* Botones secundarios (Pearl Capsule 11px o Ghost Blue Pill) */
+.btn {
+  font-family: var(--font-sans) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  box-shadow: none !important;
+}
+
+.btn-secondary {
+  background: var(--bg-pearl-capsule) !important;
+  color: var(--accent-link) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 8px 18px !important;
+}
+
+.btn-secondary:hover {
+  background: var(--bg-surface-hover) !important;
+  border-color: var(--accent-focus) !important;
+}
+
+.btn-danger {
+  background: var(--danger) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: var(--radius-pill) !important;
+}
+
+/* Campos de formulario y selectores (rounded.md 11px, focus 2px #0071e3) */
+.form-input,
+.form-textarea {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-highlight) !important;
+  background: var(--bg-input) !important;
+  color: var(--text-primary) !important;
+  font-size: 17px !important;
+  letter-spacing: -0.224px !important;
+  box-shadow: none !important;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  border-color: var(--accent-focus) !important;
+  outline: 2px solid var(--accent-focus) !important;
+  outline-offset: -1px;
+  box-shadow: none !important;
+}
+
+.select-input {
+  border-radius: var(--radius-md) !important;
+  border: 1px solid var(--border-color) !important;
+  background: var(--bg-pearl-capsule) !important;
+  color: var(--text-primary) !important;
+  padding: 7px 14px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  box-shadow: none !important;
+}
+
+/* 3. Dimensiones y Cuadrícula Apple (max-width 1180px, gutters amplios de 32px) */
+.app-layout {
+  max-width: 1180px !important;
+  margin: 0 auto !important;
+  padding: 0 24px !important;
+  gap: 36px !important;
+  grid-template-columns: 232px minmax(0, 1fr) !important;
+}
+
+.right-rail {
+  display: none !important;
+}
+
+/* 4. Panel Lateral Izquierdo Estilo Apple Directory (Compact Utility 8px) */
+.sidebar {
+  padding: 28px 18px 40px 0 !important;
+  border-right: 1px solid var(--border-color);
+  top: 96px !important;
+  height: calc(100vh - 96px) !important;
+  overflow-y: auto;
+  gap: 0 !important;
+}
+
+.sidebar-flat-container {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 10px 6px !important;
+  margin: 0 !important;
+}
+
+.sidebar-section-title,
+.autocomplete-group-header,
+.cmd-group-title {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase;
+  color: var(--text-muted) !important;
+}
+
+.notion-sticker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.notion-sticker-dot-lg {
+  width: 10px;
+  height: 10px;
+}
+
+.subforum-title-with-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sidebar-header-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  background: var(--bg-pearl-capsule);
+  color: var(--accent-link);
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: -0.12px;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sidebar-header-action:hover {
+  border-color: var(--accent-focus);
+}
+
+.sidebar-nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.sidebar-nav-item {
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 8px 11px !important;
+  color: var(--text-secondary) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  box-shadow: none !important;
+  transition: background 0.14s ease, color 0.14s ease !important;
+}
+
+.sidebar-nav-item:hover {
+  background: var(--bg-surface-hover) !important;
+  color: var(--text-primary) !important;
+  transform: none !important;
+}
+
+.sidebar-nav-item.active {
+  background: var(--bg-surface) !important;
+  border-color: var(--border-color) !important;
+  color: var(--accent-link) !important;
+  font-weight: 600 !important;
+}
+
+.sidebar-badge {
+  border-radius: var(--radius-xs) !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  font-family: var(--font-sans);
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  padding: 1px 5px !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.sidebar-channel-hash {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent-link);
+  opacity: 0.85;
+  width: 14px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.sidebar-author-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-link);
+  margin: 0 4px;
+  flex-shrink: 0;
+}
+
+.sidebar-divider {
+  margin: 16px 0 !important;
+  border-top: 1px solid var(--border-color) !important;
+}
+
+.sidebar-resource-link {
+  text-decoration: none;
+}
+
+/* 5. Cabecera Editorial Abierta (Display-MD 32px/600 + Configurator Option Chips 2px #0071e3) */
+.main-content {
+  padding: 32px 0 64px !important;
+}
+
+.page-container {
+  gap: 20px !important;
+}
+
+/* En Apple DESIGN.md el encabezado de sección respira directo sobre el lienzo sin encerrarse en otra caja */
+.workspace-header-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 4px 0 22px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+}
+
+.workspace-title-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.workspace-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 600 !important;
+  line-height: 1.12;
+  letter-spacing: -0.374px;
+  color: var(--text-primary);
+}
+
+.workspace-subtitle {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.224px;
+  color: var(--text-muted);
+}
+
+.subforum-clean-description {
+  margin: 4px 0 2px;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.47;
+  letter-spacing: -0.374px;
+  color: var(--text-secondary);
+  max-width: 68ch;
+}
+
+.subforum-clean-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  letter-spacing: -0.12px;
+  color: var(--text-muted);
+}
+
+.workspace-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Configurator Option Chips de Apple DESIGN.md (líneas 240-250 y 470-472: borde 2px #0071e3 al seleccionar) */
+.reddit-feed-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: none !important;
+}
+
+.reddit-feed-tab {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 8px 16px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  color: var(--text-secondary) !important;
+  box-shadow: none !important;
+}
+
+.reddit-feed-tab:hover {
+  border-color: var(--border-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.reddit-feed-tab.active {
+  background: var(--bg-surface) !important;
+  border: 2px solid var(--accent-focus) !important;
+  padding: 7px 15px !important;
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+}
+
+.reddit-view-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px !important;
+}
+
+.reddit-view-btn {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-sm) !important;
+  padding: 0 !important;
+  color: var(--text-secondary) !important;
+}
+
+.reddit-view-btn:hover,
+.reddit-view-btn.active {
+  border: 2px solid var(--accent-focus) !important;
+  color: var(--accent-link) !important;
+  background: var(--bg-surface) !important;
+}
+
+/* Cinta horizontal móvil de subforos */
+.top-communities-dock {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+
+@media (max-width: 860px) {
+  .top-communities-dock {
+    display: flex;
+  }
+}
+
+.top-communities-dock::-webkit-scrollbar {
+  display: none;
+}
+
+.dock-community-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: -0.224px;
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dock-community-chip small {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Compositor Rápido (Apple Store Utility Card: rounded.lg 18px, padding 16px 24px) */
+.quick-composer-card {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+  padding: 14px 22px !important;
+}
+
+.composer-fake-input {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  border-radius: var(--radius-pill) !important;
+  background: var(--bg-pearl-capsule) !important;
+  border: 1px solid var(--border-color) !important;
+  padding: 10px 18px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+}
+
+.composer-signature-hint {
+  font-size: 12px;
+  letter-spacing: -0.12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding: 0 6px;
+}
+
+.composer-signature-hint strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.author-filter-title-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.author-highlight {
+  color: var(--accent-link);
+}
+
+/* 6. Tarjetas de Publicación (DESIGN.md store-utility-card: rounded.lg 18px, padding 24px, 1px hairline, 0 shadow) */
+.posts-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 20px !important;
+}
+
+.posts-feed .feed-item-wrapper {
+  border-bottom: none !important;
+  padding: 0 !important;
+}
+
+.post-card {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+  padding: 24px 28px !important;
+  overflow: hidden;
+  backdrop-filter: none !important;
+  transition: border-color 0.18s ease !important;
+}
+
+.post-card:hover {
+  border-color: var(--border-hover) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+.post-main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 14px !important;
+  padding: 0 !important;
+}
+
+/* Cabecera de la tarjeta */
+.post-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 !important;
+  background: transparent !important;
+  border-bottom: none !important;
+}
+
+.post-author-info {
+  display: flex;
+  align-items: center;
+  gap: 8px !important;
+  flex-wrap: wrap;
+  font-size: 14px !important;
+  letter-spacing: -0.18px;
+  color: var(--text-muted);
+}
+
+/* Chip de subforo en Pearl Capsule (rounded.sm 8px / Action Blue link) */
+.post-subforum-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--bg-pearl-capsule) !important;
+  border: 1px solid var(--border-color) !important;
+  color: var(--accent-link) !important;
+  padding: 3px 10px !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.18px !important;
+  box-shadow: none !important;
+}
+
+.subforum-chip-hash {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--accent-link);
+}
+
+.post-by-label {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.post-subforum-chip:hover {
+  border-color: var(--accent-focus) !important;
+  text-decoration: none !important;
+}
+
+.author-profile-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent !important;
+  border: none !important;
+  padding: 2px 4px !important;
+  border-radius: var(--radius-xs) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.224px !important;
+  color: var(--text-primary) !important;
+  box-shadow: none !important;
+}
+
+.author-profile-pill:hover {
+  color: var(--accent-link) !important;
+  text-decoration: underline;
+}
+
+.author-self-tag {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  background: var(--accent-soft);
+  color: var(--accent-link);
+}
+
+/* Cuerpo de la Publicación (DESIGN.md: Tagline 21px/600 + Body 17px/400/1.47/-0.374px) */
+.post-body-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0;
+}
+
+.post-title {
+  margin: 0 !important;
+  font-family: var(--font-display) !important;
+  font-size: 21px !important;
+  font-weight: 600 !important;
+  line-height: 1.22 !important;
+  letter-spacing: -0.24px !important;
+  color: var(--text-primary) !important;
+  max-width: 68ch;
+  text-wrap: balance;
+}
+
+.post-content {
+  font-family: var(--font-sans) !important;
+  font-size: 17px !important;
+  font-weight: 400 !important;
+  line-height: 1.47 !important;
+  letter-spacing: -0.374px !important;
+  color: var(--text-secondary) !important;
+  max-width: 70ch;
+  text-wrap: pretty;
+}
+
+/* Fotografía con la ÚNICA sombra del sistema Apple (DESIGN.md líneas 398 y 496: 3px 5px 30px rgba(0,0,0,0.22)) */
+.reddit-media-container {
+  margin: 10px 0 6px !important;
+  border-radius: var(--radius-md) !important;
+  border: none !important;
+  background: var(--bg-surface-elevated) !important;
+  box-shadow: var(--apple-product-shadow) !important;
+  overflow: hidden;
+}
+
+/* Pie de la Publicación con Pearl Capsules (button-pearl-capsule: rounded.md 11px) */
+.post-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 16px 0 0 !important;
+  border-top: 1px solid var(--border-color) !important;
+  background: transparent;
+  margin-top: 4px !important;
+}
+
+.post-footer-left,
+.post-footer-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px !important;
+}
+
+.reddit-vote-pill,
+.reddit-action-pill {
+  background: var(--bg-pearl-capsule) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  color: var(--text-secondary) !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  box-shadow: none !important;
+}
+
+.reddit-action-pill {
+  padding: 6px 14px !important;
+  gap: 6px !important;
+}
+
+.reddit-action-pill:hover,
+.reddit-vote-btn:hover {
+  background: var(--bg-surface-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+.post-footer-right .reddit-action-pill {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-muted) !important;
+}
+
+.post-footer-right .reddit-action-pill:hover,
+.post-footer-right .reddit-action-pill.pill-bookmarked {
+  background: var(--bg-pearl-capsule) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.btn-action-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  color: var(--text-muted) !important;
+  padding: 4px 10px !important;
+  border-radius: var(--radius-sm) !important;
+  font-size: 12px !important;
+  font-weight: 400;
+  letter-spacing: -0.18px;
+}
+
+.btn-action-mini:hover {
+  color: var(--text-primary) !important;
+  background: var(--bg-pearl-capsule) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* Tarjetas de Subforos, Filtros, Comentarios y Modales (store-utility-card: 18px radius) */
+.subforum-card,
+.filters-panel,
+.comment-form-card,
+.comment-item,
+.modal-card {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-lg) !important;
+  box-shadow: none !important;
+}
+
+.filter-chip {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-pill) !important;
+  padding: 8px 16px !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  letter-spacing: -0.224px !important;
+  color: var(--text-secondary) !important;
+  box-shadow: none !important;
+}
+
+.filter-chip.active {
+  background: var(--bg-surface) !important;
+  border: 2px solid var(--accent-focus) !important;
+  padding: 7px 15px !important;
+  color: var(--text-primary) !important;
+  font-weight: 600 !important;
+}
+
+.subforum-stats-pill,
+.comment-reply-btn,
+.op-author-badge,
+.format-tool-btn,
+.editor-tab-btn {
+  border-radius: var(--radius-sm) !important;
+}
+
+/* Barra de filtros rápidos por tema (Notion/Apple/Vercel synthesis) */
+.home-flair-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-flair-bar .filter-chip {
+  padding: 5px 13px !important;
+  font-size: 13px !important;
+  gap: 6px;
+}
+
+.home-flair-bar .filter-chip.active {
+  padding: 4px 12px !important;
+}
+
+.home-flair-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bloques de código estilo Vercel Geist code-block */
+.rich-code-block {
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--bg-surface-elevated) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.rich-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+
+.rich-code-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.rich-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.rich-code-copy:hover {
+  border-color: var(--accent-focus);
+  color: var(--accent-link);
+}
+
+.rich-code-pre {
+  font-family: var(--font-mono) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+
+.cmd-item.active {
+  background: var(--bg-surface-hover) !important;
+  color: var(--text-primary) !important;
+}
+
+/* Pie de página estilo Apple (Parchment / Fine-print 12px) */
+.site-footer {
+  background: var(--bg-surface-elevated);
+  border-top: 1px solid var(--border-color);
+  padding: 24px 28px;
+}
+
+.site-footer-inner {
+  max-width: 1180px;
+}
+
+.site-footer-copy,
+.site-footer-link,
+.site-footer-year {
+  font-size: 12px;
+  letter-spacing: -0.12px;
+}
+
+/* Vista Compacta */
+.posts-feed.feed-layout-compact .post-content-wrapper,
+.posts-feed.feed-layout-compact .reddit-media-container {
+  display: none;
+}
+
+.posts-feed.feed-layout-compact .post-card {
+  padding: 16px 22px !important;
+}
+
+@keyframes lccSpin360 {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.icon-spin-active {
+  animation: lccSpin360 0.9s linear infinite;
+}
+
+/* 7. Adaptación Responsiva (Apple Breakpoints: 834px tablet, 640px phone) */
+@media (max-width: 860px) {
+  .apple-global-nav-inner,
+  .glass-navbar-inner {
+    padding: 0 14px !important;
+  }
+
+  .app-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    padding: 0 14px !important;
+  }
+
+  .sidebar {
+    top: 0 !important;
+    height: 100dvh !important;
+    padding: 20px !important;
+    background: var(--bg-surface) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .workspace-header-bar {
+    padding: 0 0 16px;
+    gap: 14px;
+  }
+
+  .workspace-title {
+    font-size: 28px;
+  }
+
+  .workspace-controls-row {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .reddit-feed-tabs {
+    flex: 1;
+    gap: 6px !important;
+  }
+
+  .reddit-feed-tab {
+    padding: 6px 12px !important;
+    font-size: 12px !important;
+  }
+
+  .post-card {
+    padding: 18px !important;
+  }
+
+  .btn-action-mini span {
+    display: none;
+  }
+}
+
+
+
+
+

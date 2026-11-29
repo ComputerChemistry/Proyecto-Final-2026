@@ -16,7 +16,7 @@ import CommentList from '../components/comments/CommentList'
 import CommentForm from '../components/comments/CommentForm'
 import Modal from '../components/ui/Modal'
 import ErrorAlert from '../components/ui/ErrorAlert'
-import { IconSearch } from '../components/ui/ForumIcons'
+import { IconComment, IconRefresh, IconSearch } from '../components/ui/ForumIcons'
 import { addRecentlyViewedPost } from '../utils/storage'
 
 export default function PostDetailPage({
@@ -159,18 +159,18 @@ export default function PostDetailPage({
       {/* Migas de pan */}
       <div className="subforum-hero-breadcrumbs">
         <button type="button" className="btn-breadcrumb" onClick={onBackHome}>
-          Subforos
+          Inicio
         </button>
-        <span className="breadcrumb-sep">/</span>
+        <span className="breadcrumb-sep">›</span>
         <button
           type="button"
           className="btn-breadcrumb"
           onClick={() => onBackToSubforum(subforumName)}
         >
-          r/{subforumName}
+          #{subforumName}
         </button>
-        <span className="breadcrumb-sep">/</span>
-        <span className="breadcrumb-current">Post #{postId}</span>
+        <span className="breadcrumb-sep">›</span>
+        <span className="breadcrumb-current">Publicación #{postId}</span>
       </div>
 
       <ErrorAlert error={error} onDismiss={() => setError(null)} />
@@ -193,9 +193,12 @@ export default function PostDetailPage({
           <section className="comments-section">
             <div className="comments-section-header">
               <div>
-                <h3>💬 Comentarios ({comments.length})</h3>
+                <h3 className="comments-heading-inline">
+                  <IconComment size={16} />
+                  <span>Respuestas del hilo ({comments.length})</span>
+                </h3>
                 <span className="text-muted">
-                  Haz clic en &ldquo;↩ Responder&rdquo; para mencionar a un autor
+                  Pulsa &ldquo;Responder&rdquo; en cualquier intervención para citar al autor
                 </span>
               </div>
 
@@ -207,7 +210,8 @@ export default function PostDetailPage({
                   disabled={loadingComments}
                   title="Sincronizar comentarios más recientes del servidor"
                 >
-                  🔄 Actualizar
+                  <IconRefresh size={13} />
+                  <span>Actualizar</span>
                 </button>
 
                 {comments.length > 0 && (
@@ -217,7 +221,7 @@ export default function PostDetailPage({
                       <input
                         type="search"
                         className="comment-search-input"
-                        placeholder="Buscar en comentarios..."
+                        placeholder="Filtrar respuestas..."
                         value={commentSearch}
                         onChange={(e) => setCommentSearch(e.target.value)}
                       />
@@ -229,9 +233,9 @@ export default function PostDetailPage({
                       onChange={(e) => setCommentSort(e.target.value)}
                       aria-label="Ordenar comentarios"
                     >
-                      <option value="oldest">⏳ Más antiguos (Cronológico)</option>
-                      <option value="newest">🕒 Más recientes primero</option>
-                      <option value="author">👤 Por autor (A-Z)</option>
+                      <option value="oldest">Orden cronológico</option>
+                      <option value="newest">Más recientes primero</option>
+                      <option value="author">Por autor (A-Z)</option>
                     </select>
                   </>
                 )}
