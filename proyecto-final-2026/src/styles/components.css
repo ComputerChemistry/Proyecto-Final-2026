@@ -5459,27 +5459,21 @@ h4,
 }
 
 html,
-body,
-.sidebar {
+body {
   scrollbar-width: thin;
   scrollbar-color: var(--border-hover) transparent;
 }
 
+/* Ocultar la barra de scroll visual del sidebar izquierdo para no partir la página a la mitad */
+.sidebar {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
 .sidebar::-webkit-scrollbar {
-  width: 5px;
-}
-
-.sidebar::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.sidebar::-webkit-scrollbar-thumb {
-  background: var(--border-color);
-  border-radius: 999px;
-}
-
-.sidebar:hover::-webkit-scrollbar-thumb {
-  background: var(--border-hover);
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
 }
 
 /* Micro-interacción universal Apple en estado activo (DESIGN.md línea 497) */
@@ -5756,13 +5750,13 @@ button:active,
   box-shadow: none !important;
 }
 
-/* 3. Dimensiones y Cuadrícula Apple (max-width 1180px, gutters amplios de 32px) */
+/* 3. Dimensiones y Cuadrícula Apple (max-width 1180px, sidebar de 256px para no truncar nombres de subforos) */
 .app-layout {
   max-width: 1180px !important;
   margin: 0 auto !important;
   padding: 0 24px !important;
-  gap: 36px !important;
-  grid-template-columns: 232px minmax(0, 1fr) !important;
+  gap: 32px !important;
+  grid-template-columns: 256px minmax(0, 1fr) !important;
 }
 
 .right-rail {
@@ -6277,6 +6271,21 @@ button:active,
   text-wrap: balance;
 }
 
+.post-title-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.post-title-btn:hover {
+  color: var(--accent-link);
+}
+
 .post-content {
   font-family: var(--font-sans) !important;
   font-size: 17px !important;
@@ -6288,7 +6297,7 @@ button:active,
   text-wrap: pretty;
 }
 
-/* Fotografía con la ÚNICA sombra del sistema Apple (DESIGN.md líneas 398 y 496: 3px 5px 30px rgba(0,0,0,0.22)) */
+/* Fotografía con altura equilibrada en escritorio (max 380px) y la sombra única de Apple */
 .reddit-media-container {
   margin: 10px 0 6px !important;
   border-radius: var(--radius-md) !important;
@@ -6296,6 +6305,68 @@ button:active,
   background: var(--bg-surface-elevated) !important;
   box-shadow: var(--apple-product-shadow) !important;
   overflow: hidden;
+}
+
+.reddit-media-stage {
+  min-height: 180px !important;
+  max-height: 380px !important;
+}
+
+.reddit-media-foreground {
+  max-height: 380px !important;
+}
+
+.reddit-media-backdrop {
+  opacity: 0.32 !important;
+  filter: blur(28px) !important;
+}
+
+/* Fallback compacto de 1 sola línea cuando imageUrl es un enlace que no carga como imagen */
+.post-image-fallback-compact {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-pearl-capsule);
+  border: 1px solid var(--border-color);
+}
+
+.fallback-compact-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fallback-compact-btn {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-link);
+  text-decoration: none;
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+}
+
+.fallback-compact-btn:hover {
+  border-color: var(--accent-focus);
+}
+
+/* Botón flotante Volver Arriba: discreto y separado de las tarjetas en escritorio */
+.scroll-top-fab {
+  right: 22px !important;
+  bottom: 22px !important;
+  width: 36px !important;
+  height: 36px !important;
 }
 
 /* Pie de la Publicación con Pearl Capsules (button-pearl-capsule: rounded.md 11px) */
@@ -6646,6 +6717,18 @@ button:active,
     display: block !important;
     width: 100% !important;
   }
+
+  /* Barra inferior móvil con fondo opaco para que el texto de las tarjetas nunca se transparente por detrás */
+  .mobile-bottom-dock {
+    background: var(--bg-surface) !important;
+    border-top: 1px solid var(--border-color) !important;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.25) !important;
+  }
+
+  /* Ocultar el botón flotante ↑ en móvil para que jamás pise el botón Compartir de las tarjetas */
+  .scroll-top-fab {
+    display: none !important;
+  }
 }
 
 @media (max-width: 640px) {
@@ -6674,10 +6757,10 @@ button:active,
     gap: 5px 8px !important;
   }
 
-  .mobile-menu-trigger-btn {
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 7px !important;
+  /* El botón Subforos del dock inferior ya abre el menú lateral; ocultamos el botón ☰ y el + Publicar duplicados arriba */
+  .mobile-menu-trigger-btn,
+  .reddit-navbar-right .btn-primary {
+    display: none !important;
   }
 
   .brand-lcc-keycap {
@@ -6695,12 +6778,6 @@ button:active,
     border-radius: 8px !important;
   }
 
-  .reddit-navbar-right .btn-primary {
-    height: 28px !important;
-    padding: 0 11px !important;
-    font-size: 12px !important;
-  }
-
   .reddit-search-pill {
     height: 31px !important;
     padding: 0 11px !important;
@@ -6710,23 +6787,23 @@ button:active,
     font-size: 12.5px !important;
   }
 
-  /* Contenedor principal y cabecera compacta en móvil */
+  /* Contenedor principal y cabecera compacta en móvil (el primer post sube ~140px) */
   .app-layout {
     padding: 0 10px !important;
-    gap: 10px !important;
+    gap: 8px !important;
   }
 
   .main-content {
-    padding: 10px 0 74px !important;
+    padding: 8px 0 74px !important;
   }
 
   .page-container {
-    gap: 10px !important;
+    gap: 8px !important;
   }
 
   .workspace-header-bar {
-    padding: 2px 0 10px !important;
-    gap: 8px !important;
+    padding: 2px 0 8px !important;
+    gap: 6px !important;
   }
 
   .workspace-title-block {
@@ -6734,13 +6811,15 @@ button:active,
   }
 
   .workspace-title {
-    font-size: 18.5px !important;
+    font-size: 18px !important;
     line-height: 1.2 !important;
     letter-spacing: -0.25px !important;
   }
 
-  .workspace-subtitle {
-    font-size: 11.5px !important;
+  /* Ocultar subtítulo de conteo y compositor colapsado en móvil (ya está el botón central + Publicar en la barra inferior) */
+  .workspace-subtitle,
+  .quick-composer-card:not(.expanded) {
+    display: none !important;
   }
 
   .subforum-clean-description {
@@ -6758,6 +6837,15 @@ button:active,
     justify-content: space-between;
     gap: 6px !important;
     flex-wrap: nowrap !important;
+  }
+
+  /* Difuminado lateral (mask-image) en tiras horizontales para que los chips del borde derecho no se vean cortados en seco */
+  .reddit-feed-tabs,
+  .top-communities-dock,
+  .home-flair-bar {
+    -webkit-mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 88%, transparent 100%);
+    padding-right: 18px !important;
   }
 
   .reddit-feed-tabs {

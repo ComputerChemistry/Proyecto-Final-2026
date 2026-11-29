@@ -143,12 +143,6 @@ export default function QuickPostComposer({
                   : 'Escribir nueva publicación o arrastrar una imagen...'}
             </span>
           </button>
-          <span
-            className="composer-signature-hint hide-mobile"
-            title="Firma actual pre-llenada para el campo author"
-          >
-            Firma: <strong>{author || 'Anónimo'}</strong>
-          </span>
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -214,7 +208,7 @@ export default function QuickPostComposer({
             <div className="form-group">
               <div className="form-label-row">
                 <label className="form-label" htmlFor="quick-author">
-                  Firma de autor (<code>author</code>)
+                  Firma de autor *
                 </label>
                 <span className="char-counter">{author.length}/50</span>
               </div>
@@ -233,7 +227,7 @@ export default function QuickPostComposer({
             <div className="form-group">
               <div className="form-label-row">
                 <label className="form-label" htmlFor="quick-title">
-                  1° Título del Post (<code>title</code>)
+                  Título de la publicación *
                 </label>
                 <span className="char-counter">{title.length}/150</span>
               </div>
@@ -241,7 +235,7 @@ export default function QuickPostComposer({
                 id="quick-title"
                 type="text"
                 className="form-input"
-                placeholder="Un título atractivo para tu publicación..."
+                placeholder="Un título claro para tu publicación..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={150}
@@ -253,7 +247,7 @@ export default function QuickPostComposer({
           <div className="form-group">
             <div className="form-label-row">
               <label className="form-label" htmlFor="quick-content">
-                2° Contenido en texto (<code>content</code>)
+                Contenido *
               </label>
               <div className="composer-format-tools">
                 <button

@@ -380,7 +380,9 @@ export default function Navbar({
                 }
               >
                 <IconPalette size={13} />
-                <span>{theme === 'light' ? 'Modo Claro' : 'Modo Oscuro'}</span>
+                <span>
+                  {theme === 'light' ? '☾ Modo Oscuro' : '☀ Modo Claro'}
+                </span>
               </button>
             </div>
           </div>
@@ -785,7 +787,7 @@ export default function Navbar({
           <div className="form-group">
             <div className="form-label-row">
               <label className="form-label" htmlFor="active-alias-input">
-                Firma por defecto (<code>author</code>):
+                Firma por defecto:
               </label>
               <button
                 type="button"

@@ -30,6 +30,15 @@ export const FLAIR_FILTER_OPTIONS = [
   { id: 'hot', label: 'Populares' },
 ]
 
+function formatCleanUrlHost(url = '') {
+  try {
+    const parsed = new URL(url)
+    return parsed.hostname.replace(/^www\./, '') || 'enlace externo'
+  } catch {
+    return 'enlace externo'
+  }
+}
+
 export function extractPostMediaUrl(post) {
   if (!post) return null
   const direct = (post.imageUrl || '').trim()
@@ -202,18 +211,6 @@ export default function PostCard({
           isDetailView ? 'post-card-detail' : ''
         } ${isScrollVisible ? 'post-scroll-visible' : 'post-scroll-hidden'}`}
         onClick={handleOpenPost}
-        onKeyDown={
-          !isDetailView
-            ? (e) => {
-                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-                  e.preventDefault()
-                  handleOpenPost()
-                }
-              }
-            : undefined
-        }
-        role={!isDetailView ? 'button' : undefined}
-        tabIndex={!isDetailView ? 0 : undefined}
       >
         <div className="post-main-column">
           {/* Cabecera estructurada de la publicación */}
@@ -309,7 +306,22 @@ export default function PostCard({
 
           <div className="post-body-inner">
             {/* 1° PRIMERO EL TÍTULO */}
-            <h2 className="post-title">{post.title}</h2>
+            <h2 className="post-title">
+              {!isDetailView ? (
+                <button
+                  type="button"
+                  className="post-title-btn"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleOpenPost()
+                  }}
+                >
+                  {post.title}
+                </button>
+              ) : (
+                post.title
+              )}
+            </h2>
 
             {/* 2° DEBAJO EL CONTENIDO EN TEXTO */}
             <div className="post-content-wrapper">
@@ -367,15 +379,21 @@ export default function PostCard({
                     />
                   </div>
                 ) : (
-                  <div className="post-image-fallback">
-                    <span>No se pudo cargar la imagen externa</span>
+                  <div className="post-image-fallback-compact">
+                    <span className="fallback-compact-label">
+                      <IconImage size={14} />
+                      <span>
+                        Enlace adjunto ({formatCleanUrlHost(mediaUrl)})
+                      </span>
+                    </span>
                     <a
                       href={mediaUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="fallback-link"
+                      className="fallback-compact-btn"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      {mediaUrl}
+                      Abrir enlace ↗
                     </a>
                   </div>
                 )}

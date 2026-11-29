@@ -1,11 +1,7 @@
 import { useState } from 'react'
 import {
   getSubforumDotColor,
-  IconBookmark,
   IconClose,
-  IconFlame,
-  IconGlobe,
-  IconHome,
   IconLogo,
   IconPlus,
   IconSearch,
@@ -17,14 +13,10 @@ import {
 export default function Sidebar({
   subforums = [],
   authors = [],
-  bookmarksCount = 0,
   activeSubforumName,
   activeAuthorName,
-  homeTab = 'for-you',
-  onSelectHomeTab,
   onSelectSubforum,
   onSelectAuthor,
-  onNavigateHome,
   onOpenCreateSubforum,
   isMobileOpen = false,
   onCloseMobile,
@@ -54,97 +46,6 @@ export default function Sidebar({
       </div>
 
       <div className="sidebar-flat-container">
-        <div className="sidebar-section-header">
-          <span className="sidebar-section-title">Vistas</span>
-        </div>
-
-        <ul className="sidebar-nav-list">
-          <li>
-            <button
-              type="button"
-              className={`sidebar-nav-item ${
-                !activeSubforumName && !activeAuthorName && homeTab === 'for-you'
-                  ? 'active'
-                  : ''
-              }`}
-              onClick={() => {
-                onNavigateHome()
-                if (onSelectHomeTab) onSelectHomeTab('for-you')
-              }}
-            >
-              <span className="sidebar-nav-label">
-                <IconHome size={17} />
-                <span>Publicaciones recientes</span>
-              </span>
-            </button>
-          </li>
-
-          <li>
-            <button
-              type="button"
-              className={`sidebar-nav-item ${
-                !activeSubforumName && !activeAuthorName && homeTab === 'popular'
-                  ? 'active'
-                  : ''
-              }`}
-              onClick={() => {
-                onNavigateHome()
-                if (onSelectHomeTab) onSelectHomeTab('popular')
-              }}
-            >
-              <span className="sidebar-nav-label">
-                <IconFlame size={17} />
-                <span>Más votadas</span>
-              </span>
-            </button>
-          </li>
-
-          <li>
-            <button
-              type="button"
-              className={`sidebar-nav-item ${
-                !activeSubforumName && !activeAuthorName && homeTab === 'saved'
-                  ? 'active'
-                  : ''
-              }`}
-              onClick={() => {
-                onNavigateHome()
-                if (onSelectHomeTab) onSelectHomeTab('saved')
-              }}
-            >
-              <span className="sidebar-nav-label">
-                <IconBookmark size={16} />
-                <span>Guardadas</span>
-              </span>
-              {bookmarksCount > 0 && (
-                <span className="sidebar-badge">{bookmarksCount}</span>
-              )}
-            </button>
-          </li>
-
-          <li>
-            <button
-              type="button"
-              className={`sidebar-nav-item ${
-                !activeSubforumName && !activeAuthorName && homeTab === 'explore'
-                  ? 'active'
-                  : ''
-              }`}
-              onClick={() => {
-                onNavigateHome()
-                if (onSelectHomeTab) onSelectHomeTab('explore')
-              }}
-            >
-              <span className="sidebar-nav-label">
-                <IconGlobe size={16} />
-                <span>Directorio de subforos</span>
-              </span>
-            </button>
-          </li>
-        </ul>
-
-        <div className="sidebar-divider" />
-
         <div className="sidebar-section-header">
           <span className="sidebar-section-title">
             Subforos ({subforums.length})

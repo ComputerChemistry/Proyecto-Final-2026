@@ -534,7 +534,7 @@ export default function App() {
           }}
         >
           <IconFlame size={17} />
-          <span>Popular</span>
+          <span>Más votadas</span>
         </button>
 
         <button
@@ -561,7 +561,7 @@ export default function App() {
           }}
         >
           <IconBookmark size={17} />
-          <span>Guardados{bookmarksCount > 0 ? ` (${bookmarksCount})` : ''}</span>
+          <span>Guardadas{bookmarksCount > 0 ? ` (${bookmarksCount})` : ''}</span>
         </button>
 
         <button
@@ -570,7 +570,7 @@ export default function App() {
           onClick={() => setIsMobileDrawerOpen((prev) => !prev)}
         >
           <IconMenu size={17} />
-          <span>Menú</span>
+          <span>Subforos</span>
         </button>
       </nav>
 

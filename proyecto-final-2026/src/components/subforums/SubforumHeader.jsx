@@ -2,14 +2,12 @@ import {
   getSubforumDotColor,
   IconClock,
   IconEdit,
-  IconPlus,
 } from '../ui/ForumIcons'
 import { formatDateTime, formatRelativeTime } from '../../utils/formatDate'
 
 export default function SubforumHeader({
   subforum,
   onEditDescription,
-  onCreatePost,
   onBackHome,
 }) {
   if (!subforum) return null
@@ -62,15 +60,6 @@ export default function SubforumHeader({
         >
           <IconEdit size={14} />
           <span>Editar descripción</span>
-        </button>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
-          onClick={onCreatePost}
-          title="Crear nueva publicación en este subforo"
-        >
-          <IconPlus size={14} />
-          <span>Publicar</span>
         </button>
       </div>
     </header>

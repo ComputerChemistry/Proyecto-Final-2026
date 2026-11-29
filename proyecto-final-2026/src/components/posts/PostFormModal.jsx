@@ -212,7 +212,7 @@ export default function PostFormModal({
         <div className="form-group">
           <div className="form-label-row">
             <label className="form-label" htmlFor="post-author">
-              Firma de autor (<code>author</code>)
+              Firma de autor *
             </label>
             <span className="char-counter">{author.length} / 50</span>
           </div>
@@ -229,7 +229,7 @@ export default function PostFormModal({
           />
           {isEdit && (
             <span className="form-hint">
-              El campo <code>author</code> es inmutable y no se modifica al editar.
+              La firma de autor es permanente y no se modifica al editar.
             </span>
           )}
         </div>
@@ -237,7 +237,7 @@ export default function PostFormModal({
         <div className="form-group">
           <div className="form-label-row">
             <label className="form-label" htmlFor="post-title">
-              1° Título de la publicación (<code>title</code>)
+              Título de la publicación *
             </label>
             <span className={`char-counter ${title.length > 135 ? 'char-warn' : ''}`}>
               {title.length} / 150
@@ -259,7 +259,7 @@ export default function PostFormModal({
         <div className="form-group">
           <div className="form-label-row">
             <label className="form-label" htmlFor="post-content">
-              2° Contenido en texto (<code>content</code>)
+              Contenido *
             </label>
             <div className="editor-tabs-bar">
               <button
@@ -355,10 +355,10 @@ export default function PostFormModal({
           )}
         </div>
 
-        {/* 3° Zona Drag & Drop de Imagen o Multimedia al final */}
+        {/* Imagen o Multimedia Opcional al final */}
         <div className="form-group">
           <label className="form-label">
-            3° Imagen o Multimedia Opcional (Arrastra un archivo o pega URL)
+            Imagen o multimedia opcional (arrastra un archivo o pega URL)
           </label>
           <ImageDropzone
             imageUrl={imageUrl}

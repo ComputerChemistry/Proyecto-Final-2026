@@ -85,7 +85,7 @@ export default function SubforumFormModal({
         <div className="form-group">
           <div className="form-label-row">
             <label className="form-label" htmlFor="subforum-name">
-              Identificador del Subforo (<code>name</code>)
+              Nombre del subforo *
             </label>
             <span className="char-counter">{name.length} / 40</span>
           </div>
@@ -104,15 +104,14 @@ export default function SubforumFormModal({
             />
           </div>
           <span className="form-hint">
-            Solo letras minúsculas (<code>a-z</code>), números (<code>0-9</code>) y guiones (
-            <code>-</code>), de 3 a 40 caracteres, sin espacios.
+            Solo letras minúsculas (a-z), números (0-9) y guiones (-), de 3 a 40 caracteres, sin espacios.
           </span>
         </div>
 
         <div className="form-group">
           <div className="form-label-row">
             <label className="form-label" htmlFor="subforum-description">
-              Descripción del tema (<code>description</code>)
+              Descripción del tema *
             </label>
             <span className={`char-counter ${description.length > 280 ? 'char-warn' : ''}`}>
               {description.length} / 300

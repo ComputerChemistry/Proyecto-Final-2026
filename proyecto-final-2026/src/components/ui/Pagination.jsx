@@ -3,7 +3,9 @@
  * { page, limit, total, totalPages, hasNext, hasPrev }
  */
 export default function Pagination({ pagination, onPageChange }) {
-  if (!pagination || pagination.total === 0) return null
+  if (!pagination || pagination.total === 0 || pagination.totalPages <= 1) {
+    return null
+  }
 
   const { page, totalPages, total, hasPrev, hasNext } = pagination
 
