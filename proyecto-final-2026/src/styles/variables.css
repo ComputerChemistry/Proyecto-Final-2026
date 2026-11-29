@@ -1,14 +1,15 @@
 /* ==========================================================================
-   LCC-CHAN DESIGN SYSTEM TOKENS — APPLE DESIGN.MD + IMPECCABLE
-   (SF Pro Display / SF Pro Text, Action Blue #0066cc, Parchment #f5f5f7, Dark Tiles #1d1d1f / #252527)
+   LCC-CHAN DESIGN SYSTEM TOKENS — APPLE × VERCEL GEIST × NOTION × IMPECCABLE
+   - Modo Oscuro: Vercel Obsidian (#09090b) + Apple Tiles (#111113 / #18181b) + Sky Blue (#2997ff)
+   - Modo Claro: Notion Warm Paper (#f6f5f4) + Apple Canvas (#ffffff) + Hairline (#e6e6e6) + Action Blue (#0066cc)
    ========================================================================== */
 
 :root {
-  /* Escala espacial de Apple DESIGN.md (base 8px + md 17px, lg 24px, xl 32px, xxl 48px) */
+  /* Escala espacial unificada */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
-  --space-4: 17px;
+  --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
@@ -16,52 +17,52 @@
   --space-12: 64px;
   --space-16: 80px;
 
-  /* Gramática de radios de Apple DESIGN.md (xs 5px, sm 8px, md 11px, lg 18px, pill 9999px) */
+  /* Radios Apple + Notion + Vercel */
   --radius-xs: 5px;
   --radius-sm: 8px;
-  --radius-md: 11px;
-  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-xl: 18px;
   --radius-pill: 9999px;
 
-  /* Tipografía Apple SF Pro Display / SF Pro Text (con Inter ss03 como equivalente open-source) */
-  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter',
-    system-ui, sans-serif;
-  --font-sans: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Inter',
-    system-ui, sans-serif;
+  /* Tipografía: Apple SF Pro / Vercel Geist / Notion Inter + Geist Mono */
+  --font-display: 'SF Pro Display', 'Geist', 'Inter', -apple-system,
+    BlinkMacSystemFont, system-ui, sans-serif;
+  --font-sans: 'SF Pro Text', 'Inter', 'Geist', -apple-system,
+    BlinkMacSystemFont, system-ui, sans-serif;
   --font-editorial: 'Instrument Serif', Georgia, serif;
-  --font-mono: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font-mono: 'Geist Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
 
-  /* Sombra única del sistema Apple reservada exclusivamente para fotografía (DESIGN.md línea 398) */
+  /* Sombra única del sistema Apple reservada exclusivamente para fotografía */
   --apple-product-shadow: 3px 5px 30px 0 rgba(0, 0, 0, 0.22);
 
   --logo-filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.85));
 }
 
-/* 1. MODO OSCURO — Apple Dark Tile Gallery (Surface Black #000000 + Near-Black Tiles #1d1d1f / #252527 + Sky Blue #2997ff) */
+/* 1. MODO OSCURO — Vercel Obsidian (#09090b) + Apple Near-Black Tiles (#111113 / #18181b) */
 :root,
 [data-theme='dark'] {
   --theme-name: 'Modo Oscuro';
-  --bg-body: #000000;
-  --bg-canvas: #000000;
+  --bg-body: #09090b;
+  --bg-canvas: #09090b;
   --bg-gradient: none;
-  --bg-surface: #1d1d1f;
-  --bg-surface-elevated: #272729;
-  --bg-surface-hover: #2a2a2c;
-  --bg-pearl-capsule: #272729;
-  --bg-pill: #272729;
-  --bg-pill-hover: #323235;
+  --bg-surface: #111113;
+  --bg-surface-elevated: #18181b;
+  --bg-surface-hover: #222226;
+  --bg-pearl-capsule: #1b1b1e;
+  --bg-pill: #18181b;
+  --bg-pill-hover: #242429;
   --bg-global-nav: rgba(0, 0, 0, 0.92);
-  --bg-subnav-frosted: rgba(29, 29, 31, 0.78);
-  --bg-navbar: rgba(29, 29, 31, 0.82);
-  --bg-input: #252527;
-  --border-color: rgba(255, 255, 255, 0.1);
+  --bg-subnav-frosted: rgba(17, 17, 19, 0.82);
+  --bg-navbar: rgba(17, 17, 19, 0.85);
+  --bg-input: #141417;
+  --border-color: rgba(255, 255, 255, 0.09);
   --border-highlight: rgba(255, 255, 255, 0.16);
   --border-hover: rgba(255, 255, 255, 0.26);
   --divider-soft: rgba(255, 255, 255, 0.06);
-  --text-primary: #ffffff;
-  --text-secondary: #cccccc;
-  --text-muted: #86868b;
+  --text-primary: #fafafa;
+  --text-secondary: #d4d4d8;
+  --text-muted: #8f8f96;
   --accent: #0066cc;
   --accent-hover: #0071e3;
   --accent-focus: #0071e3;
@@ -71,51 +72,51 @@
   --accent-text: #ffffff;
   --success: #30d158;
   --success-soft: rgba(48, 209, 88, 0.15);
-  --warning: #ff9f0a;
-  --warning-soft: rgba(255, 159, 10, 0.15);
+  --warning: #f5a623;
+  --warning-soft: rgba(245, 166, 35, 0.15);
   --danger: #ff453a;
   --danger-soft: rgba(255, 69, 58, 0.15);
   --shadow-card: none;
   --shadow-hover: none;
 }
 
-/* 2. MODO CLARO — Apple Daytime Gallery (Parchment #f5f5f7 + Pure White #ffffff + Ink #1d1d1f + Action Blue #0066cc) */
+/* 2. MODO CLARO — Notion Warm Paper (#f6f5f4) + Pure White (#ffffff) + Apple Ink (#1d1d1f) + Action Blue (#0066cc) */
 [data-theme='light'] {
   --theme-name: 'Modo Claro';
   --logo-filter: none;
-  --bg-body: #f5f5f7;
+  --bg-body: #f6f5f4;
   --bg-canvas: #ffffff;
   --bg-gradient: none;
   --bg-surface: #ffffff;
-  --bg-surface-elevated: #f5f5f7;
-  --bg-surface-hover: #ebebed;
-  --bg-pearl-capsule: #fafafc;
-  --bg-pill: #f5f5f7;
-  --bg-pill-hover: #e8e8ed;
+  --bg-surface-elevated: #f6f5f4;
+  --bg-surface-hover: #eceae7;
+  --bg-pearl-capsule: #faf9f8;
+  --bg-pill: #f6f5f4;
+  --bg-pill-hover: #eceae7;
   --bg-global-nav: rgba(0, 0, 0, 0.92);
-  --bg-subnav-frosted: rgba(245, 245, 247, 0.8);
-  --bg-navbar: rgba(245, 245, 247, 0.82);
+  --bg-subnav-frosted: rgba(246, 245, 244, 0.84);
+  --bg-navbar: rgba(246, 245, 244, 0.86);
   --bg-input: #ffffff;
-  --border-color: rgba(0, 0, 0, 0.08);
-  --border-highlight: #e0e0e0;
-  --border-hover: #b8b8bf;
-  --divider-soft: #f0f0f0;
+  --border-color: #e6e6e6;
+  --border-highlight: #d8d6d2;
+  --border-hover: #bab6b0;
+  --divider-soft: #f0efed;
   --text-primary: #1d1d1f;
-  --text-secondary: #333333;
-  --text-muted: #7a7a7a;
+  --text-secondary: #31302e;
+  --text-muted: #615d59;
   --accent: #0066cc;
   --accent-hover: #0071e3;
   --accent-focus: #0071e3;
-  --accent-link: #0066cc;
-  --accent-secondary: #0066cc;
-  --accent-soft: rgba(0, 102, 204, 0.09);
+  --accent-link: #0075de;
+  --accent-secondary: #0075de;
+  --accent-soft: rgba(0, 117, 222, 0.1);
   --accent-text: #ffffff;
-  --success: #248a3d;
-  --success-soft: rgba(36, 138, 61, 0.11);
-  --warning: #c93400;
-  --warning-soft: rgba(201, 52, 0, 0.11);
-  --danger: #e30000;
-  --danger-soft: rgba(227, 0, 0, 0.1);
+  --success: #1aae39;
+  --success-soft: rgba(26, 174, 57, 0.12);
+  --warning: #dd5b00;
+  --warning-soft: rgba(221, 91, 0, 0.12);
+  --danger: #e41e3f;
+  --danger-soft: rgba(228, 30, 63, 0.1);
   --shadow-card: none;
   --shadow-hover: none;
 }

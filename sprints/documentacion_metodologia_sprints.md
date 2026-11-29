@@ -288,6 +288,16 @@ Proyecto-Final-2026/
 - **Logo Oficial de LCC ([public/lcc-logo.png](file:///home/carlos/Documents/Proyecto-Final-2026/proyecto-final-2026/public/lcc-logo.png)):** Fondo blanco eliminado al 100% mediante canal alfa suave y filtro adaptativo `--logo-filter` para destacar tanto la `C` azul como la `C` negra en cualquier tema. Redirige a https://cc.unison.mx/.
 - **Escudo Oficial de la Universidad de Sonora ([public/unison-logo.png](file:///home/carlos/Documents/Proyecto-Final-2026/proyecto-final-2026/public/unison-logo.png)):** Esquinas blancas exteriores eliminadas mediante *flood-fill* perimetral conservando todos los detalles blancos internos (*"UNIVERSIDAD DE SONORA"*, *"TODO • LO • ILUMINAN"*, *"1942"*). Redirige a https://www.unison.mx/.
 
+### 8.3. Arquitectura Design System & UI/UX Pro Max ([design-system/lcc-chan-unison/MASTER.md](file:///home/carlos/Documents/Proyecto-Final-2026/proyecto-final-2026/design-system/lcc-chan-unison/MASTER.md))
+- **Arquitectura de Tokens en 3 Capas (`Primitive → Semantic → Component`):** Definida en [variables.css](file:///home/carlos/Documents/Proyecto-Final-2026/proyecto-final-2026/src/styles/variables.css) con escalas espaciales (`--space-1` a `--space-10`), radios geométricos (`--radius-xl`, `--radius-pill`) y tokens de brillo especular (`--card-top-sheen`, `--accent-gradient`).
+- **Sistema Tipográfico Editorial + Técnico:**
+  - **Display / Títulos (`--font-display`):** `Space Grotesk` (`500, 600, 700`) con `letter-spacing: -0.024em`.
+  - **Cuerpo UI (`--font-sans`):** `DM Sans` e `Inter` para lectura fluida en discusiones extensas.
+  - **Monospace Técnico (`--font-mono`):** `JetBrains Mono` con `font-variant-numeric: tabular-nums` para `#ID`, `r/subforo`, `u/autor`, contadores de votos y bloques de código.
+- **Iconografía 100% Vectorial SVG (`No-Emoji Structural Icons`):** Familia de más de 25 iconos vectoriales en [ForumIcons.jsx](file:///home/carlos/Documents/Proyecto-Final-2026/proyecto-final-2026/src/components/ui/ForumIcons.jsx) (`strokeWidth="1.9"`, `aria-hidden="true"`) y medallas monospace `#1`, `#2`, `#3` estilo Linear/Vercel.
+- **3 Modos de Visualización del Feed (`Editorial` | `Bento Box Grid` | `Terminal Compacto`):** Incluye el nuevo modo **Mosaico Bento Box Asimétrico** (`.posts-feed.feed-layout-bento`) de 2 columnas donde el post destacado abarca el ancho completo (`grid-column: 1 / -1`).
+- **Siluetas Dinámicas de Tarjeta por Categoría (`post-variant-tech`, `post-variant-media`, `post-variant-question`, `post-variant-hot`, `post-variant-discussion`):** Cada tarjeta en [PostCard.jsx](file:///home/carlos/Documents/Proyecto-Final-2026/proyecto-final-2026/src/components/posts/PostCard.jsx) despliega una cinta superior luminosa (`.post-category-ribbon`) y un acento lateral acorde a su categoría detectada automáticamente, evitando la monotonía visual.
+
 ---
 
 ## 9. Aseguramiento de Calidad (QA), Validaciones y Pruebas

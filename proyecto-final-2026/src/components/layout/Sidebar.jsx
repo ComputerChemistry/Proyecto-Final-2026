@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  getSubforumDotColor,
   IconBookmark,
   IconClose,
   IconFlame,
@@ -10,7 +11,6 @@ import {
   IconSearch,
   IconUnisonLogo,
   LCC_OFFICIAL_URL,
-  SubforumEmblem,
   UNISON_OFFICIAL_URL,
 } from '../ui/ForumIcons'
 
@@ -187,9 +187,11 @@ export default function Sidebar({
                   onClick={() => onSelectSubforum(sub.name)}
                 >
                   <span className="sidebar-nav-label">
-                    <span className="sidebar-channel-hash" aria-hidden="true">
-                      #
-                    </span>
+                    <span
+                      className="notion-sticker-dot"
+                      style={{ backgroundColor: getSubforumDotColor(sub.name) }}
+                      aria-hidden="true"
+                    />
                     <span className="sidebar-subforum-name">{sub.name}</span>
                   </span>
                   <span className="sidebar-badge">{sub.postCount}</span>

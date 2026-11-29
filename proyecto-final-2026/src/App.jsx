@@ -251,7 +251,7 @@ export default function App() {
   const handleCreateSubforum = async ({ name, description }) => {
     const created = await createSubforum({ name, description })
     triggerRefresh()
-    notify(`Comunidad r/${created.name} creada`)
+    notify(`Subforo #${created.name} creado`)
     navigateToSubforum(created.name)
   }
 
@@ -265,7 +265,7 @@ export default function App() {
     const targetSub = chosenSubforum || defaultTargetSubforum
     await createPost(targetSub, payload)
     triggerRefresh()
-    notify(`Post publicado en r/${targetSub}`)
+    notify(`Publicación creada en #${targetSub}`)
   }
 
   return (

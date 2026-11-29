@@ -72,11 +72,11 @@ export default function SubforumFormModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEdit ? `Editar descripción de r/${initialSubforum.name}` : 'Crear nuevo Subforo'}
+      title={isEdit ? `Editar descripción de #${initialSubforum.name}` : 'Crear nuevo Subforo'}
       subtitle={
         isEdit
           ? 'El nombre del subforo es permanente; solo puedes actualizar su descripción.'
-          : 'Cualquier persona puede abrir una comunidad temática en LCC-chan.'
+          : 'Cualquier persona puede abrir un subforo temático en LCC-chan.'
       }
     >
       <form onSubmit={handleSubmit} className="form-stack">
@@ -90,7 +90,7 @@ export default function SubforumFormModal({
             <span className="char-counter">{name.length} / 40</span>
           </div>
           <div className="input-prefix-group">
-            <span className="input-prefix">r/</span>
+            <span className="input-prefix">#</span>
             <input
               id="subforum-name"
               type="text"

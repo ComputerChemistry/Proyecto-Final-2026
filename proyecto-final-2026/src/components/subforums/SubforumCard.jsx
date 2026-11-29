@@ -1,3 +1,4 @@
+import { getSubforumDotColor } from '../ui/ForumIcons'
 import { formatDateTime, formatRelativeTime } from '../../utils/formatDate'
 
 export default function SubforumCard({ subforum, onSelect }) {
@@ -8,15 +9,23 @@ export default function SubforumCard({ subforum, onSelect }) {
       role="button"
       tabIndex={0}
       onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') onSelect(subforum.name)
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          onSelect(subforum.name)
+        }
       }}
     >
       <div className="subforum-card-inner">
         <div className="subforum-card-top">
           <div className="subforum-identity">
             <div>
-              <h3 className="subforum-title">
-                <span className="subforum-chip-hash">#</span> {subforum.name}
+              <h3 className="subforum-title subforum-title-with-dot">
+                <span
+                  className="notion-sticker-dot"
+                  style={{ backgroundColor: getSubforumDotColor(subforum.name) }}
+                  aria-hidden="true"
+                />
+                <span>{subforum.name}</span>
               </h3>
               <span
                 className="subforum-activity"

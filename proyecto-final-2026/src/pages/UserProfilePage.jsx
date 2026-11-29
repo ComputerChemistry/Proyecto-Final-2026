@@ -285,8 +285,8 @@ export default function UserProfilePage({
       ) : filteredPosts.length === 0 ? (
         <EmptyState
           icon="👤"
-          title={`No hay publicaciones de u/${authorName} con estos filtros`}
-          description="Prueba seleccionando todas las comunidades o vuelve al feed principal."
+          title={`No hay publicaciones de ${authorName} con estos filtros`}
+          description="Prueba seleccionando todos los subforos o vuelve al feed principal."
           actionLabel="Ver todas las publicaciones"
           onAction={() => {
             setSelectedSubforum('all')
@@ -341,7 +341,7 @@ export default function UserProfilePage({
             <div className="confirm-post-box">
               <strong>{deletingPost.title}</strong>
               <span>
-                En r/{deletingPost.subforum} • Publicado por u/{deletingPost.author}
+                #{deletingPost.subforum} • por {deletingPost.author}
               </span>
             </div>
             <div className="modal-footer-actions">

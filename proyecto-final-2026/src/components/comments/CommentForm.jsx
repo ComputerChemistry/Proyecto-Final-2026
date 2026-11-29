@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react'
 import ErrorAlert from '../ui/ErrorAlert'
 import RichContentRenderer from '../ui/RichContentRenderer'
+import { IconCode, IconEdit, IconEye } from '../ui/ForumIcons'
 import { validateComment } from '../../utils/validators'
 import {
   clearCommentDraft,
@@ -125,14 +126,16 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
               className={`editor-tab-btn ${!previewMode ? 'active' : ''}`}
               onClick={() => setPreviewMode(false)}
             >
-              Escribir
+              <IconEdit size={13} />
+              <span>Escribir</span>
             </button>
             <button
               type="button"
               className={`editor-tab-btn ${previewMode ? 'active' : ''}`}
               onClick={() => setPreviewMode(true)}
             >
-              Vista previa
+              <IconEye size={13} />
+              <span>Vista previa</span>
             </button>
             <span className={`char-counter ${content.length > 1400 ? 'char-warn' : ''}`}>
               {content.length} / 1500
@@ -148,7 +151,8 @@ export default function CommentForm({ onSubmit, replyToSignal, postId }) {
                 className="format-tool-btn"
                 onClick={() => appendSnippet('\n```js\n// Código aquí\n```\n')}
               >
-                &lt;/&gt; Insertar bloque de código
+                <IconCode size={13} />
+                <span>Insertar bloque de código</span>
               </button>
             </div>
             <textarea

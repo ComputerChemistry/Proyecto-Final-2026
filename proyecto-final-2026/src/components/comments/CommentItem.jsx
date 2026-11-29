@@ -13,6 +13,8 @@ export default function CommentItem({
   const activeAuthor = getSavedAuthor()
   const isCurrentUser =
     Boolean(activeAuthor) &&
+    activeAuthor.trim().toLowerCase() !== 'anónimo' &&
+    activeAuthor.trim().toLowerCase() !== 'anonimo' &&
     Boolean(comment?.author) &&
     activeAuthor.trim().toLowerCase() === comment.author.trim().toLowerCase()
   const isOriginalPoster =

@@ -9,7 +9,11 @@ import {
   dislikePost,
 } from '../services/postsService'
 import SubforumCard from '../components/subforums/SubforumCard'
-import PostCard from '../components/posts/PostCard'
+import PostCard, {
+  FLAIR_FILTER_OPTIONS,
+  postMatchesFlairFilter,
+  renderFlairIcon,
+} from '../components/posts/PostCard'
 import PostFormModal from '../components/posts/PostFormModal'
 import QuickPostComposer from '../components/posts/QuickPostComposer'
 import Pagination from '../components/ui/Pagination'
@@ -17,11 +21,11 @@ import Modal from '../components/ui/Modal'
 import ErrorAlert from '../components/ui/ErrorAlert'
 import EmptyState from '../components/ui/EmptyState'
 import {
+  getSubforumDotColor,
   IconCards,
   IconList,
   IconPlus,
   IconRefresh,
-  SubforumEmblem,
 } from '../components/ui/ForumIcons'
 import { getSavedBookmarks } from '../utils/storage'
 
@@ -56,6 +60,7 @@ export default function HomePage({
   const [deleteLoading, setDeleteLoading] = useState(false)
   const [visiblePostsCount, setVisiblePostsCount] = useState(10)
   const [isSyncing, setIsSyncing] = useState(false)
+  const [flairFilter, setFlairFilter] = useState('all')
 
   const fetchHomeData = useCallback(
     async (silent = false) => {
@@ -188,11 +193,12 @@ export default function HomePage({
     }
   }
 
-  const q = searchQuery.trim().toLowerCase()
+  const q = searchQuery.trim().replace(/^[#@]/, '').toLowerCase()
 
   const sourcePosts = activeTab === 'saved' ? bookmarks : recentPosts
 
   const displayedPosts = [...sourcePosts]
+    .filter((p) => postMatchesFlairFilter(p, flairFilter))
     .filter((p) => {
       if (!q) return true
       return (
@@ -308,7 +314,7 @@ export default function HomePage({
         </div>
       </header>
 
-      {/* Cinta rápida de subforos */}
+      {/* Cinta rápida móvil de subforos */}
       {subforums.length > 0 && activeTab !== 'explore' && (
         <div
           className="top-communities-dock"
@@ -321,7 +327,11 @@ export default function HomePage({
               className="dock-community-chip"
               onClick={() => onSelectSubforum(sub.name)}
             >
-              <SubforumEmblem name={sub.name} size={18} />
+              <span
+                className="notion-sticker-dot"
+                style={{ backgroundColor: getSubforumDotColor(sub.name) }}
+                aria-hidden="true"
+              />
               <span>{sub.name}</span>
               <small>{sub.postCount}</small>
             </button>
@@ -345,6 +355,31 @@ export default function HomePage({
         />
       )}
 
+      {/* Filtros rápidos de categoría en el feed */}
+      {activeTab !== 'explore' && (
+        <div className="home-flair-bar" role="group" aria-label="Filtrar publicaciones por tema">
+          <div className="filter-chips">
+            {FLAIR_FILTER_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className={`filter-chip ${flairFilter === opt.id ? 'active' : ''}`}
+                onClick={() => setFlairFilter(opt.id)}
+              >
+                {opt.id !== 'all' && renderFlairIcon(opt.id, 13)}
+                <span>{opt.label}</span>
+              </button>
+            ))}
+          </div>
+          {flairFilter !== 'all' && (
+            <span className="home-flair-count">
+              {displayedPosts.length}{' '}
+              {displayedPosts.length === 1 ? 'resultado' : 'resultados'}
+            </span>
+          )}
+        </div>
+      )}
+
       <ErrorAlert error={error} onDismiss={() => setError(null)} />
 
       {/* VISTA 1, 2 y 3: FEED DE POSTS ("Para Ti", "Más Votados" y "Guardados") */}
@@ -365,8 +400,8 @@ export default function HomePage({
               }
               description={
                 activeTab === 'saved'
-                  ? 'Haz clic en el botón "🔖 Guardar" de cualquier publicación para coleccionarla aquí.'
-                  : 'Sé el primero en publicar usando la barra superior.'
+                  ? 'Haz clic en "Guardar" en cualquier publicación para consultarla aquí.'
+                  : 'Sé la primera persona en publicar usando la barra superior.'
               }
               actionLabel={
                 activeTab === 'saved' ? 'Ir al Feed Principal' : 'Explorar subforos'
@@ -534,7 +569,7 @@ export default function HomePage({
             <div className="confirm-post-box">
               <strong>{deletingPost.title}</strong>
               <span>
-                En r/{deletingPost.subforum} • Publicado por u/{deletingPost.author}
+                #{deletingPost.subforum} • por {deletingPost.author}
               </span>
             </div>
             <div className="modal-footer-actions">

@@ -1,10 +1,13 @@
 const KEYS = {
-  AUTHOR: 'lcc_chan_last_author',
+  AUTHOR: 'lcc_chan_signature_v2',
+  LEGACY_AUTHOR: 'lcc_chan_last_author',
   THEME: 'lcc_chan_theme_v2',
   LAYOUT: 'lcc_chan_layout_v2',
   BOOKMARKS: 'lcc_chan_bookmarks_v1',
   RECENT_VIEWED: 'lcc_chan_recent_viewed_v1',
 }
+
+export const DEFAULT_AUTHOR = 'Anónimo'
 
 export const DEFAULT_API_URL = 'https://157.245.161.37/api'
 
@@ -17,17 +20,25 @@ export function getApiBaseUrl() {
 }
 
 export function getSavedAuthor() {
-  return localStorage.getItem(KEYS.AUTHOR) || ''
+  if (typeof localStorage === 'undefined') return DEFAULT_AUTHOR
+  localStorage.removeItem(KEYS.LEGACY_AUTHOR)
+  return localStorage.getItem(KEYS.AUTHOR) || DEFAULT_AUTHOR
 }
 
 export function saveAuthor(author) {
   const clean = (author || '').trim()
-  if (clean) {
-    localStorage.setItem(KEYS.AUTHOR, clean)
-  } else {
-    localStorage.removeItem(KEYS.AUTHOR)
+  const isDefaultAnon =
+    !clean || clean.toLowerCase() === 'anónimo' || clean.toLowerCase() === 'anonimo'
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem(KEYS.LEGACY_AUTHOR)
+    if (isDefaultAnon) {
+      localStorage.removeItem(KEYS.AUTHOR)
+    } else {
+      localStorage.setItem(KEYS.AUTHOR, clean)
+    }
   }
-  window.dispatchEvent(new CustomEvent('lcc-author-changed', { detail: clean }))
+  const effective = isDefaultAnon ? DEFAULT_AUTHOR : clean
+  window.dispatchEvent(new CustomEvent('lcc-author-changed', { detail: effective }))
 }
 
 export function getSavedTheme() {

@@ -102,3 +102,22 @@ temp/
 *.tmp
 *.bak
 *.orig
+
+# ==========================================
+# Local AI Agent Skills, Configs & Design Guides
+# (kept locally only — excluded from repository)
+# ==========================================
+
+.agent/
+.agents/
+.gemini/
+.impeccable/
+.opencode/
+.claude/
+DESIGN.md
+PRODUCT.md
+design-system/
+vercel/
+notion/
+skills-lock.json
+

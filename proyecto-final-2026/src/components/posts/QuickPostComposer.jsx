@@ -170,7 +170,7 @@ export default function QuickPostComposer({
               <span>
                 Nueva publicación{' '}
                 {subforumName ? (
-                  <strong>en r/{subforumName}</strong>
+                  <strong>en #{subforumName}</strong>
                 ) : (
                   'rápida en el foro'
                 )}
@@ -194,7 +194,7 @@ export default function QuickPostComposer({
             {!subforumName && subforums.length > 0 && (
               <div className="form-group">
                 <label className="form-label" htmlFor="quick-subforum">
-                  Comunidad destino
+                  Subforo destino
                 </label>
                 <select
                   id="quick-subforum"
@@ -204,7 +204,7 @@ export default function QuickPostComposer({
                 >
                   {subforums.map((s) => (
                     <option key={s.name} value={s.name}>
-                      r/{s.name} ({s.postCount} posts)
+                      #{s.name} ({s.postCount} posts)
                     </option>
                   ))}
                 </select>
@@ -214,7 +214,7 @@ export default function QuickPostComposer({
             <div className="form-group">
               <div className="form-label-row">
                 <label className="form-label" htmlFor="quick-author">
-                  Tu alias de autor (<code>author</code>)
+                  Firma de autor (<code>author</code>)
                 </label>
                 <span className="char-counter">{author.length}/50</span>
               </div>
@@ -222,7 +222,7 @@ export default function QuickPostComposer({
                 id="quick-author"
                 type="text"
                 className="form-input"
-                placeholder="Escribe un alias o autor..."
+                placeholder="Tu nombre, alias o Anónimo..."
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 maxLength={50}
@@ -269,10 +269,10 @@ export default function QuickPostComposer({
                 <button
                   type="button"
                   className="format-tool-btn"
-                  onClick={() => insertSnippet(`r/${targetSubforum || 'pruebas'} `)}
+                  onClick={() => insertSnippet(`#${targetSubforum || 'pruebas'} `)}
                   title="Mencionar subforo clicable"
                 >
-                  + r/subforo
+                  + #subforo
                 </button>
                 <span className="char-counter">{content.length}/5000</span>
               </div>
@@ -281,7 +281,7 @@ export default function QuickPostComposer({
               id="quick-content"
               className="form-textarea"
               rows={4}
-              placeholder="Comparte tu pregunta, código (usa ``` para bloques de código), enlaces o menciones r/subforo y u/usuario..."
+              placeholder="Comparte tu pregunta, código (usa ``` para bloques), enlaces, #subforo o @autor..."
               value={content}
               onChange={(e) => setContent(e.target.value)}
               maxLength={5000}
@@ -325,7 +325,7 @@ export default function QuickPostComposer({
               <span>
                 {showImageField
                   ? 'Zona multimedia activa'
-                  : '📂 Arrastrar o subir imagen'}
+                  : 'Arrastrar o subir imagen'}
               </span>
             </button>
 
@@ -347,7 +347,7 @@ export default function QuickPostComposer({
                   ? 'Subiendo imagen...'
                   : submitting
                     ? 'Publicando...'
-                    : `Publicar en r/${targetSubforum}`}
+                    : `Publicar en #${targetSubforum}`}
               </button>
             </div>
           </div>

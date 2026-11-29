@@ -1,4 +1,9 @@
-import { IconClock, IconEdit, IconPlus } from '../ui/ForumIcons'
+import {
+  getSubforumDotColor,
+  IconClock,
+  IconEdit,
+  IconPlus,
+} from '../ui/ForumIcons'
 import { formatDateTime, formatRelativeTime } from '../../utils/formatDate'
 
 export default function SubforumHeader({
@@ -20,8 +25,13 @@ export default function SubforumHeader({
           >
             ← Inicio
           </button>
-          <h1 className="workspace-title">
-            <span className="author-highlight">#</span> {subforum.name}
+          <h1 className="workspace-title subforum-title-with-dot">
+            <span
+              className="notion-sticker-dot notion-sticker-dot-lg"
+              style={{ backgroundColor: getSubforumDotColor(subforum.name) }}
+              aria-hidden="true"
+            />
+            <span>{subforum.name}</span>
           </h1>
         </div>
 

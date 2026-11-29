@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import ReactionButtons from './ReactionButtons'
 import RichContentRenderer from '../ui/RichContentRenderer'
 import {
+  getSubforumDotColor,
   IconBookmark,
   IconCheck,
   IconCode,
@@ -12,8 +13,6 @@ import {
   IconQuestion,
   IconShare,
   IconTrash,
-  SubforumEmblem,
-  UserAvatar,
 } from '../ui/ForumIcons'
 import { formatDateTime, formatRelativeTime } from '../../utils/formatDate'
 import {
@@ -112,6 +111,15 @@ export default function PostCard({
     }
   }, [post])
 
+  useEffect(() => {
+    if (!lightboxOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setLightboxOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightboxOpen])
+
   if (!post) return null
 
   const imageBroken = Boolean(post.imageUrl && failedImageUrl === post.imageUrl)
@@ -119,6 +127,8 @@ export default function PostCard({
     post.updatedAt && post.createdAt && post.updatedAt !== post.createdAt
   const isCurrentAuthor =
     Boolean(activeAuthor) &&
+    activeAuthor.trim().toLowerCase() !== 'anónimo' &&
+    activeAuthor.trim().toLowerCase() !== 'anonimo' &&
     Boolean(post.author) &&
     activeAuthor.trim().toLowerCase() === post.author.trim().toLowerCase()
 
@@ -158,6 +168,16 @@ export default function PostCard({
           isDetailView ? 'post-card-detail' : ''
         }`}
         onClick={handleOpenPost}
+        onKeyDown={
+          !isDetailView
+            ? (e) => {
+                if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault()
+                  handleOpenPost()
+                }
+              }
+            : undefined
+        }
         role={!isDetailView ? 'button' : undefined}
         tabIndex={!isDetailView ? 0 : undefined}
       >
@@ -175,7 +195,11 @@ export default function PostCard({
                   }}
                   title={`Ir al subforo #${post.subforum}`}
                 >
-                  <span className="subforum-chip-hash">#</span>
+                  <span
+                    className="notion-sticker-dot"
+                    style={{ backgroundColor: getSubforumDotColor(post.subforum) }}
+                    aria-hidden="true"
+                  />
                   <span>{post.subforum}</span>
                 </button>
               )}

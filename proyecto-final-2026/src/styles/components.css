@@ -5793,12 +5793,34 @@ button:active,
   margin: 0 !important;
 }
 
-.sidebar-section-title {
-  font-size: 12px !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.04em !important;
+.sidebar-section-title,
+.autocomplete-group-header,
+.cmd-group-title {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.06em !important;
   text-transform: uppercase;
   color: var(--text-muted) !important;
+}
+
+.notion-sticker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.notion-sticker-dot-lg {
+  width: 10px;
+  height: 10px;
+}
+
+.subforum-title-with-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .sidebar-header-action {
@@ -6390,6 +6412,91 @@ button:active,
 .format-tool-btn,
 .editor-tab-btn {
   border-radius: var(--radius-sm) !important;
+}
+
+/* Barra de filtros rápidos por tema (Notion/Apple/Vercel synthesis) */
+.home-flair-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.home-flair-bar .filter-chip {
+  padding: 5px 13px !important;
+  font-size: 13px !important;
+  gap: 6px;
+}
+
+.home-flair-bar .filter-chip.active {
+  padding: 4px 12px !important;
+}
+
+.home-flair-count {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bloques de código estilo Vercel Geist code-block */
+.rich-code-block {
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--radius-md) !important;
+  background: var(--bg-surface-elevated) !important;
+  box-shadow: none !important;
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.rich-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-surface);
+}
+
+.rich-code-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.rich-code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-xs);
+  padding: 3px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.rich-code-copy:hover {
+  border-color: var(--accent-focus);
+  color: var(--accent-link);
+}
+
+.rich-code-pre {
+  font-family: var(--font-mono) !important;
+  font-size: 13.5px !important;
+  line-height: 1.55 !important;
+}
+
+.cmd-item.active {
+  background: var(--bg-surface-hover) !important;
+  color: var(--text-primary) !important;
 }
 
 /* Pie de página estilo Apple (Parchment / Fine-print 12px) */

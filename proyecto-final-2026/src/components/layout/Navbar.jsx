@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
 import Modal from '../ui/Modal'
 import {
+  getSubforumDotColor,
   IconCards,
   IconClose,
   IconGlobe,
@@ -10,15 +11,11 @@ import {
   IconPlus,
   IconSearch,
   IconSparkles,
-  IconTheater,
-  IconUnisonLogo,
   IconUser,
   LCC_OFFICIAL_URL,
-  SubforumEmblem,
   UNISON_OFFICIAL_URL,
-  UserAvatar,
 } from '../ui/ForumIcons'
-import { getSavedAuthor, saveAuthor } from '../../utils/storage'
+import { DEFAULT_AUTHOR, getSavedAuthor, saveAuthor } from '../../utils/storage'
 
 export const PALETTES = [
   {
@@ -85,10 +82,6 @@ function HighlightMatch({ text = '', query = '' }) {
 export default function Navbar({
   theme,
   onThemeChange,
-  layout,
-  onLayoutChange,
-  isTheaterMode = false,
-  onToggleTheaterMode,
   searchQuery,
   onSearchChange,
   subforums = [],
@@ -104,7 +97,6 @@ export default function Navbar({
   onToggleMobileMenu,
   onNotify,
 }) {
-  const [isDesignModalOpen, setIsDesignModalOpen] = useState(false)
   const [isIdentityModalOpen, setIsIdentityModalOpen] = useState(false)
   const [activeAlias, setActiveAlias] = useState(getSavedAuthor)
   const [aliasInput, setAliasInput] = useState(getSavedAuthor)
@@ -125,6 +117,22 @@ export default function Navbar({
     return () => window.removeEventListener('lcc-author-changed', onAuthorChanged)
   }, [])
 
+  // Atajo '/' para enfocar el buscador desde cualquier parte (como Vercel/GitHub)
+  useEffect(() => {
+    const onGlobalSlash = (e) => {
+      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      const tag = (e.target?.tagName || '').toLowerCase()
+      if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target?.isContentEditable) {
+        return
+      }
+      e.preventDefault()
+      searchInputRef.current?.focus()
+      setIsSearchFocused(true)
+    }
+    window.addEventListener('keydown', onGlobalSlash)
+    return () => window.removeEventListener('keydown', onGlobalSlash)
+  }, [])
+
   // Cerrar dropdown de autocompletado al hacer clic fuera del buscador
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -139,17 +147,14 @@ export default function Navbar({
     return () => document.removeEventListener('mousedown', handleClickOutside)
   }, [])
 
-  const currentPalette = PALETTES.find((p) => p.id === theme) || PALETTES[0]
-  const displayAlias = activeAlias || authors[0]?.name || ''
-
-  // Detectar prefijo inteligente (r/, s/, u/, @) y filtrar Subforos, Usuarios y Posts en tiempo real
+  // Detectar prefijo inteligente (#, r/, @, u/) y filtrar Subforos, Autores y Publicaciones en tiempo real
   const autocompleteData = useMemo(() => {
     const raw = (searchQuery || '').trim()
-    const isSubforumPrefix = /^[rs]\//i.test(raw)
+    const isSubforumPrefix = /^(#|[rs]\/)/i.test(raw)
     const isAuthorPrefix = /^(u\/|@)/i.test(raw)
     const cleanTerm = raw
       .replace(/^([rs]|u)\//i, '')
-      .replace(/^@/, '')
+      .replace(/^[#@]/, '')
       .trim()
       .toLowerCase()
 
@@ -203,13 +208,13 @@ export default function Navbar({
       ...matchedSubforums.map((s) => ({
         type: 'subforum',
         key: `ac-sub-${s.name}`,
-        fillValue: `r/${s.name}`,
+        fillValue: `#${s.name}`,
         data: s,
       })),
       ...matchedAuthors.map((a) => ({
         type: 'author',
         key: `ac-usr-${a.name}`,
-        fillValue: `u/${a.name}`,
+        fillValue: `@${a.name}`,
         data: a,
       })),
       ...matchedPosts.map((p) => ({
@@ -293,11 +298,14 @@ export default function Navbar({
     e.preventDefault()
     const clean = aliasInput.trim()
     saveAuthor(clean)
-    setActiveAlias(clean)
+    const nextAlias = clean || DEFAULT_AUTHOR
+    setActiveAlias(nextAlias)
     setIsIdentityModalOpen(false)
     if (onNotify) {
       onNotify(
-        clean ? `Identidad activa: u/${clean}` : 'Identidad activa restablecida',
+        nextAlias === DEFAULT_AUTHOR
+          ? 'Firma restablecida a Anónimo'
+          : `Firma guardada: ${nextAlias}`,
       )
     }
   }
@@ -450,13 +458,13 @@ export default function Navbar({
                 type="button"
                 className="search-cmd-trigger"
                 onClick={onOpenCommandPalette}
-                title="Abrir Paleta de Comandos Rápida (Ctrl + K)"
+                title="Abrir Paleta de Comandos Rápida (Ctrl + K o / para buscar)"
               >
                 ⌘K
               </button>
             </div>
 
-            {/* Panel Flotante de Autocompletado de Subforos, Usuarios y Publicaciones */}
+            {/* Panel Flotante de Autocompletado de Subforos, Autores y Publicaciones */}
             {isSearchFocused && (
               <div
                 className="search-autocomplete-dropdown"
@@ -475,10 +483,10 @@ export default function Navbar({
                       },
                       {
                         id: 'authors',
-                        label: `Usuarios (${authors.length})`,
+                        label: `Autores (${authors.length})`,
                         icon: <IconUser size={12} />,
                       },
-                      { id: 'posts', label: 'Posts', icon: <IconCards size={12} /> },
+                      { id: 'posts', label: 'Publicaciones', icon: <IconCards size={12} /> },
                     ].map((tab) => (
                       <button
                         key={tab.id}
@@ -497,8 +505,7 @@ export default function Navbar({
                     ))}
                   </div>
                   <span className="autocomplete-kbd-hint hide-mobile">
-                    <kbd>↑↓</kbd> navegar • <kbd>Tab</kbd> completar •{' '}
-                    <kbd>↵</kbd> ir
+                    <kbd>/</kbd> buscar • <kbd>↑↓</kbd> navegar • <kbd>↵</kbd> ir
                   </span>
                 </div>
 
@@ -506,21 +513,21 @@ export default function Navbar({
                   {autocompleteData.flatItems.length === 0 ? (
                     <div className="autocomplete-empty-state">
                       <span>
-                        No se encontraron subforos ni usuarios para{' '}
+                        No se encontraron subforos ni autores para{' '}
                         <strong>&ldquo;{searchQuery}&rdquo;</strong>
                       </span>
                       <small>
-                        Prueba escribiendo <code>r/</code> para ver comunidades o{' '}
-                        <code>u/</code> para ver autores.
+                        Prueba escribiendo <code>#</code> para subforos o{' '}
+                        <code>@</code> para filtrar por autor.
                       </small>
                     </div>
                   ) : (
                     <>
-                      {/* Sección 1: Autocompletado de Subforos / Comunidades */}
+                      {/* Sección 1: Autocompletado de Subforos */}
                       {autocompleteData.matchedSubforums.length > 0 && (
                         <div className="autocomplete-group">
                           <div className="autocomplete-group-header">
-                            <span>COMUNIDADES / SUBFOROS</span>
+                            <span>Subforos</span>
                             <span className="autocomplete-group-count">
                               {autocompleteData.matchedSubforums.length}
                             </span>
@@ -550,10 +557,16 @@ export default function Navbar({
                                 }}
                               >
                                 <div className="autocomplete-item-left">
-                                  <SubforumEmblem name={sub.name} size={28} />
+                                  <span
+                                    className="notion-sticker-dot notion-sticker-dot-lg"
+                                    style={{
+                                      backgroundColor: getSubforumDotColor(sub.name),
+                                    }}
+                                    aria-hidden="true"
+                                  />
                                   <div className="autocomplete-item-text">
                                     <div className="autocomplete-item-title">
-                                      <span className="ac-prefix">r/</span>
+                                      <span className="ac-prefix">#</span>
                                       <HighlightMatch
                                         text={sub.name}
                                         query={searchQuery}
@@ -563,7 +576,7 @@ export default function Navbar({
                                       <HighlightMatch
                                         text={
                                           sub.description ||
-                                          'Comunidad activa de LCC-chan'
+                                          'Subforo activo de LCC-chan'
                                         }
                                         query={searchQuery}
                                       />
@@ -584,11 +597,11 @@ export default function Navbar({
                         </div>
                       )}
 
-                      {/* Sección 2: Autocompletado de Usuarios / Perfiles */}
+                      {/* Sección 2: Autocompletado de Autores */}
                       {autocompleteData.matchedAuthors.length > 0 && (
                         <div className="autocomplete-group">
                           <div className="autocomplete-group-header">
-                            <span>USUARIOS Y PERFILES</span>
+                            <span>Autores recientes</span>
                             <span className="autocomplete-group-count">
                               {autocompleteData.matchedAuthors.length}
                             </span>
@@ -618,19 +631,19 @@ export default function Navbar({
                                 }}
                               >
                                 <div className="autocomplete-item-left">
-                                  <UserAvatar name={author.name} size={28} />
+                                  <span
+                                    className="sidebar-author-dot"
+                                    aria-hidden="true"
+                                  />
                                   <div className="autocomplete-item-text">
                                     <div className="autocomplete-item-title">
-                                      <span className="ac-prefix ac-prefix-user">
-                                        u/
-                                      </span>
                                       <HighlightMatch
                                         text={author.name}
                                         query={searchQuery}
                                       />
                                     </div>
                                     <span className="autocomplete-item-sub">
-                                      Historial completo • {author.postCount}{' '}
+                                      {author.postCount}{' '}
                                       {author.postCount === 1
                                         ? 'publicación'
                                         : 'publicaciones'}
@@ -638,15 +651,11 @@ export default function Navbar({
                                   </div>
                                 </div>
                                 <div className="autocomplete-item-right">
-                                  <span className="autocomplete-pill-badge ac-karma-badge">
-                                    🔥{' '}
-                                    {author.netKarma >= 0
-                                      ? `+${author.netKarma}`
-                                      : author.netKarma}{' '}
-                                    karma
+                                  <span className="autocomplete-pill-badge">
+                                    {author.totalLikes || 0} likes
                                   </span>
                                   <span className="autocomplete-action-arrow">
-                                    Perfil →
+                                    Filtrar →
                                   </span>
                                 </div>
                               </button>
@@ -659,7 +668,7 @@ export default function Navbar({
                       {autocompleteData.matchedPosts.length > 0 && (
                         <div className="autocomplete-group">
                           <div className="autocomplete-group-header">
-                            <span>PUBLICACIONES COINCIDENTES</span>
+                            <span>Publicaciones</span>
                             <span className="autocomplete-group-count">
                               {autocompleteData.matchedPosts.length}
                             </span>
@@ -691,9 +700,14 @@ export default function Navbar({
                                 }}
                               >
                                 <div className="autocomplete-item-left">
-                                  <SubforumEmblem
-                                    name={post.subforum}
-                                    size={24}
+                                  <span
+                                    className="notion-sticker-dot"
+                                    style={{
+                                      backgroundColor: getSubforumDotColor(
+                                        post.subforum,
+                                      ),
+                                    }}
+                                    aria-hidden="true"
                                   />
                                   <div className="autocomplete-item-text">
                                     <div className="autocomplete-item-title">
@@ -703,14 +717,14 @@ export default function Navbar({
                                       />
                                     </div>
                                     <span className="autocomplete-item-sub">
-                                      en <strong>r/{post.subforum}</strong> • por{' '}
-                                      u/{post.author}
+                                      en <strong>#{post.subforum}</strong> · por{' '}
+                                      {post.author}
                                     </span>
                                   </div>
                                 </div>
                                 <div className="autocomplete-item-right">
                                   <span className="autocomplete-pill-badge">
-                                    ▲ {post.likes || 0}
+                                    ↑ {post.likes || 0}
                                   </span>
                                   <span className="autocomplete-action-arrow">
                                     Abrir →
@@ -828,72 +842,6 @@ export default function Navbar({
             </button>
           </div>
         </form>
-      </Modal>
-
-      {/* Modal de Apariencia con las 10 Paletas */}
-      <Modal
-        isOpen={isDesignModalOpen}
-        onClose={() => setIsDesignModalOpen(false)}
-        size="lg"
-        title="Estudio Visual Glassmorphism — 10 Paletas"
-        subtitle="Selecciona cualquiera de las 10 paletas translúcidas de alta legibilidad."
-      >
-        <div className="design-studio-stack">
-          <div>
-            <h4 className="studio-section-title">10 Paletas de Colores</h4>
-            <div className="palettes-grid-clean">
-              {PALETTES.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`palette-option-card ${theme === p.id ? 'active' : ''}`}
-                  onClick={() => onThemeChange(p.id)}
-                >
-                  <div className="palette-option-header">
-                    <span className="palette-option-title">{p.label}</span>
-                    <div className="palette-swatches">
-                      {p.colors.map((hex) => (
-                        <span
-                          key={hex}
-                          className="swatch-circle"
-                          style={{ backgroundColor: hex }}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                  <span className="palette-option-desc">{p.desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h4 className="studio-section-title">Densidad de Tarjetas</h4>
-            <div className="layouts-grid-clean">
-              {LAYOUT_MODES.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  className={`palette-option-card ${layout === m.id ? 'active' : ''}`}
-                  onClick={() => onLayoutChange(m.id)}
-                >
-                  <strong className="palette-option-title">{m.label}</strong>
-                  <span className="palette-option-desc">{m.desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="modal-footer-actions">
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => setIsDesignModalOpen(false)}
-            >
-              Aplicar
-            </button>
-          </div>
-        </div>
       </Modal>
     </>
   )

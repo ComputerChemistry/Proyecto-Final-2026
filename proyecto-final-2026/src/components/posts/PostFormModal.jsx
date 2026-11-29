@@ -3,6 +3,7 @@ import Modal from '../ui/Modal'
 import ErrorAlert from '../ui/ErrorAlert'
 import ImageDropzone from '../ui/ImageDropzone'
 import RichContentRenderer from '../ui/RichContentRenderer'
+import { IconCode, IconEdit, IconEye } from '../ui/ForumIcons'
 import { validatePost } from '../../utils/validators'
 import {
   clearPostDraft,
@@ -11,8 +12,6 @@ import {
   saveAuthor,
   savePostDraft,
 } from '../../utils/storage'
-
-const QUICK_EMOJIS = ['🚀', '🔥', '💡', '🦅', '💻', '✅']
 
 /**
  * Formulario modal para:
@@ -163,13 +162,13 @@ export default function PostFormModal({
       size="lg"
       title={
         isEdit
-          ? `Editar Post #${initialPost.id}`
-          : `Crear Publicación en r/${effectiveSubforum}`
+          ? `Editar publicación #${initialPost.id}`
+          : `Publicar en #${effectiveSubforum}`
       }
       subtitle={
         isEdit
-          ? 'Puedes modificar el título, el contenido o arrastrar una nueva imagen.'
-          : 'Elige la comunidad destino, escribe tu alias y redacta tu publicación. Tu progreso se guarda automáticamente como borrador.'
+          ? 'Puedes modificar el título, el contenido o la imagen adjunta.'
+          : 'Elige el subforo, escribe tu firma (o deja Anónimo) y redacta tu publicación.'
       }
     >
       <form onSubmit={handleSubmit} className="form-stack">
@@ -177,7 +176,7 @@ export default function PostFormModal({
 
         {!isEdit && (hasRestoredDraft || title.trim() || content.trim()) && (
           <div className="draft-status-banner">
-            <span>📝 Borrador autoguardado localmente</span>
+            <span>Borrador guardado automáticamente</span>
             <button
               type="button"
               className="btn-link"
@@ -188,11 +187,11 @@ export default function PostFormModal({
           </div>
         )}
 
-        {/* Selector de Comunidad Destino cuando hay subforos disponibles */}
+        {/* Selector de Subforo Destino */}
         {!isEdit && subforums.length > 0 && (
           <div className="form-group">
             <label className="form-label" htmlFor="modal-target-subforum">
-              Comunidad donde quieres publicar (<code>r/subforo</code>)
+              Subforo destino
             </label>
             <select
               id="modal-target-subforum"
@@ -203,7 +202,7 @@ export default function PostFormModal({
             >
               {subforums.map((s) => (
                 <option key={s.name} value={s.name}>
-                  r/{s.name} — {s.description?.slice(0, 60) || 'Comunidad activa'} ({s.postCount} posts)
+                  #{s.name} — {s.description?.slice(0, 60) || 'Subforo activo'} ({s.postCount} posts)
                 </option>
               ))}
             </select>
@@ -213,7 +212,7 @@ export default function PostFormModal({
         <div className="form-group">
           <div className="form-label-row">
             <label className="form-label" htmlFor="post-author">
-              Tu nombre o alias (<code>author</code>)
+              Firma de autor (<code>author</code>)
             </label>
             <span className="char-counter">{author.length} / 50</span>
           </div>
@@ -221,7 +220,7 @@ export default function PostFormModal({
             id="post-author"
             type="text"
             className="form-input"
-            placeholder="Escribe un alias o autor..."
+            placeholder="Tu nombre, alias o Anónimo..."
             value={author}
             onChange={(e) => setAuthor(e.target.value)}
             maxLength={50}
@@ -230,7 +229,7 @@ export default function PostFormModal({
           />
           {isEdit && (
             <span className="form-hint">
-              El campo <code>author</code> está protegido y no se modifica al editar.
+              El campo <code>author</code> es inmutable y no se modifica al editar.
             </span>
           )}
         </div>
@@ -268,14 +267,16 @@ export default function PostFormModal({
                 className={`editor-tab-btn ${!previewMode ? 'active' : ''}`}
                 onClick={() => setPreviewMode(false)}
               >
-                ✍️ Escribir
+                <IconEdit size={13} />
+                <span>Escribir</span>
               </button>
               <button
                 type="button"
                 className={`editor-tab-btn ${previewMode ? 'active' : ''}`}
                 onClick={() => setPreviewMode(true)}
               >
-                👁️ Vista Previa
+                <IconEye size={13} />
+                <span>Vista previa</span>
               </button>
               <span className={`char-counter ${content.length > 4800 ? 'char-warn' : ''}`}>
                 {content.length} / 5000
@@ -293,39 +294,29 @@ export default function PostFormModal({
                     appendToContent('\n```js\n// Código aquí\n```\n')
                   }
                 >
-                  &lt;/&gt; Código
+                  <IconCode size={13} />
+                  <span>Código</span>
                 </button>
                 <button
                   type="button"
                   className="format-tool-btn"
-                  onClick={() => appendToContent('u/')}
+                  onClick={() => appendToContent('@')}
                 >
-                  @u/Usuario
+                  @Autor
                 </button>
                 <button
                   type="button"
                   className="format-tool-btn"
-                  onClick={() => appendToContent('r/')}
+                  onClick={() => appendToContent('#')}
                 >
-                  r/Subforo
+                  #Subforo
                 </button>
-                {QUICK_EMOJIS.map((em) => (
-                  <button
-                    key={em}
-                    type="button"
-                    className="format-tool-btn emoji-quick-btn"
-                    onClick={() => appendToContent(em)}
-                    title={`Insertar ${em}`}
-                  >
-                    {em}
-                  </button>
-                ))}
               </div>
               <textarea
                 id="post-content"
                 className="form-textarea"
                 rows={5}
-                placeholder="Desarrolla aquí tu publicación (soporta bloques ```codigo```, menciones u/autor y r/subforo)..."
+                placeholder="Desarrolla aquí tu publicación (soporta bloques ```codigo```, #subforo y @autor)..."
                 value={content}
                 onChange={(e) => setContent(e.target.value)}
                 maxLength={5000}
@@ -396,8 +387,8 @@ export default function PostFormModal({
               : submitting
                 ? 'Procesando...'
                 : isEdit
-                  ? 'Guardar cambios (PATCH)'
-                  : `Publicar en r/${effectiveSubforum}`}
+                  ? 'Guardar cambios'
+                  : `Publicar en #${effectiveSubforum}`}
           </button>
         </div>
       </form>

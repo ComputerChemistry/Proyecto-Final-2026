@@ -106,19 +106,19 @@ export default function SubforumPage({
     const updated = await updateSubforumDescription(subforumName, description)
     setSubforum(updated)
     if (onSubforumUpdated) onSubforumUpdated()
-    if (onNotify) onNotify(`Descripción de r/${subforumName} actualizada`)
+    if (onNotify) onNotify(`Descripción de #${subforumName} actualizada`)
   }
 
   const handleCreateOrEditPost = async (payload) => {
     if (editingPost) {
       const updated = await updatePost(subforumName, editingPost.id, payload)
       setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
-      if (onNotify) onNotify(`Post #${updated.id} actualizado`)
+      if (onNotify) onNotify(`Publicación #${updated.id} actualizada`)
     } else {
       await createPost(subforumName, payload)
       await loadSubforumAndPosts()
       if (onSubforumUpdated) onSubforumUpdated()
-      if (onNotify) onNotify(`Nueva publicación creada en r/${subforumName}`)
+      if (onNotify) onNotify(`Publicación creada en #${subforumName}`)
     }
   }
 
@@ -126,7 +126,7 @@ export default function SubforumPage({
     await createPost(targetSub, payload)
     await loadSubforumAndPosts()
     if (onSubforumUpdated) onSubforumUpdated()
-    if (onNotify) onNotify(`Publicación creada en r/${targetSub}`)
+    if (onNotify) onNotify(`Publicación creada en #${targetSub}`)
   }
 
   const handleConfirmDelete = async () => {
@@ -291,7 +291,7 @@ export default function SubforumPage({
           <div className="form-stack">
             <div className="confirm-post-box">
               <strong>{deletingPost.title}</strong>
-              <span>Publicado por u/{deletingPost.author}</span>
+              <span>Publicado por {deletingPost.author}</span>
             </div>
             <div className="modal-footer-actions">
               <button

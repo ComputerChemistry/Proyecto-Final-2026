@@ -8,6 +8,25 @@ export const LCC_OFFICIAL_URL = 'https://cc.unison.mx/'
 export const UNISON_OFFICIAL_URL = 'https://www.unison.mx/'
 
 /**
+ * Paleta discreta de puntos de categoría (inspirada en Notion DESIGN.md sticker palette)
+ * para identificar subforos visualmente sin sobrecargar el cromo del foro.
+ */
+const NOTION_STICKER_PALETTE = [
+  '#62aef0', // Sticker Sky
+  '#2a9d99', // Sticker Teal
+  '#dd5b00', // Sticker Orange
+  '#1aae39', // Sticker Green
+  '#a78bfa', // Sticker Purple
+  '#ec4899', // Sticker Pink
+]
+
+export function getSubforumDotColor(name = '') {
+  if (!name) return NOTION_STICKER_PALETTE[0]
+  const hash = name.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+  return NOTION_STICKER_PALETTE[hash % NOTION_STICKER_PALETTE.length]
+}
+
+/**
  * Logotipo Oficial de la Licenciatura en Ciencias de la Computación (LCC - UNISON)
  * recortado en PNG transparente (sin fondo blanco) y con contorno adaptativo
  * para verse nítido tanto en temas oscuros como claros.
