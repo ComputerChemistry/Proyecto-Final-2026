@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react'
-import { IconImage } from './ForumIcons'
+import { IconAlert, IconImage } from './ForumIcons'
 import { uploadImageFileToCloud } from '../../utils/imageUploader'
 
 /**
@@ -192,7 +192,10 @@ export default function ImageDropzone({
       </div>
 
       {uploadError && (
-        <div className="dropzone-error-msg">⚠ {uploadError}</div>
+        <div className="dropzone-error-msg">
+          <IconAlert size={14} />
+          <span>{uploadError}</span>
+        </div>
       )}
 
       {/* Previsualización en Vivo con Escenario Desenfocado */}
@@ -222,9 +225,12 @@ export default function ImageDropzone({
               />
             </div>
           ) : (
-            <div className="post-image-fallback">
-              ⚠ No se pudo previsualizar la imagen desde esa URL. Verifica que sea un enlace
-              directo válido.
+            <div className="post-image-fallback fallback-with-icon">
+              <IconAlert size={14} />
+              <span>
+                No se pudo previsualizar la imagen desde esa URL. Verifica que sea un enlace
+                directo válido.
+              </span>
             </div>
           )}
         </div>

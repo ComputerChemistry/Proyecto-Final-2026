@@ -107,6 +107,7 @@ export default function PostCard({
   const [activeAuthor, setActiveAuthor] = useState(getSavedAuthor)
   const [isScrollVisible, setIsScrollVisible] = useState(false)
   const cardRef = useRef(null)
+  const closeLightboxRef = useRef(null)
 
   useEffect(() => {
     const el = cardRef.current
@@ -145,11 +146,16 @@ export default function PostCard({
 
   useEffect(() => {
     if (!lightboxOpen) return undefined
+    const previouslyFocused = document.activeElement
+    closeLightboxRef.current?.focus()
     const onKeyDown = (e) => {
       if (e.key === 'Escape') setLightboxOpen(false)
     }
     window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus()
+    }
   }, [lightboxOpen])
 
   if (!post) return null
@@ -215,6 +221,30 @@ export default function PostCard({
         role={!isDetailView ? 'button' : undefined}
         tabIndex={!isDetailView ? 0 : undefined}
       >
+        {/* Veta de votos: agrupa reacciones y comentarios como en un hilo de foro */}
+        <div className="post-vote-rail" onClick={(e) => e.stopPropagation()}>
+          <ReactionButtons
+            likes={post.likes}
+            dislikes={post.dislikes}
+            onLike={() => onLike(post.id)}
+            onDislike={() => onDislike(post.id)}
+          />
+
+          <button
+            type="button"
+            className="rail-comments-btn"
+            onClick={(e) => {
+              e.stopPropagation()
+              if (!isDetailView && onOpenDetail) onOpenDetail(post.id)
+            }}
+            title="Ver comentarios"
+            aria-label={`Ver ${post.commentCount} ${post.commentCount === 1 ? 'comentario' : 'comentarios'}`}
+          >
+            <IconComment size={17} />
+            <strong>{post.commentCount}</strong>
+          </button>
+        </div>
+
         <div className="post-main-column">
           {/* Cabecera estructurada de la publicación */}
           <div className="post-meta-bar">
@@ -383,33 +413,8 @@ export default function PostCard({
             )}
           </div>
 
-          {/* Pie de la tarjeta: Reacciones a la izquierda, utilidades a la derecha */}
+          {/* Pie de la tarjeta: utilidades alineadas a la derecha */}
           <div className="post-footer-bar">
-            <div className="post-footer-left">
-              <ReactionButtons
-                likes={post.likes}
-                dislikes={post.dislikes}
-                onLike={() => onLike(post.id)}
-                onDislike={() => onDislike(post.id)}
-              />
-
-              <button
-                type="button"
-                className="reddit-action-pill"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  if (!isDetailView && onOpenDetail) onOpenDetail(post.id)
-                }}
-                title="Ver comentarios"
-              >
-                <IconComment size={15} />
-                <strong>{post.commentCount}</strong>
-                <span className="action-pill-text">
-                  {post.commentCount === 1 ? 'comentario' : 'comentarios'}
-                </span>
-              </button>
-            </div>
-
             <div className="post-footer-right" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
@@ -442,6 +447,7 @@ export default function PostCard({
           onClick={() => setLightboxOpen(false)}
           role="dialog"
           aria-modal="true"
+          aria-labelledby="lightbox-title"
         >
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
             <img
@@ -451,8 +457,9 @@ export default function PostCard({
               className="lightbox-img"
             />
             <div className="lightbox-caption">
-              <span>{post.title}</span>
+              <span id="lightbox-title">{post.title}</span>
               <button
+                ref={closeLightboxRef}
                 type="button"
                 className="btn btn-secondary btn-sm"
                 onClick={() => setLightboxOpen(false)}

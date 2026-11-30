@@ -2451,6 +2451,12 @@ h4,
   background: var(--warning-soft);
 }
 
+.post-image-fallback.fallback-with-icon {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+}
+
 .fallback-link {
   color: var(--accent);
   font-family: var(--font-mono);
@@ -3130,6 +3136,9 @@ h4,
 }
 
 .dropzone-error-msg {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 0.8rem;
   color: var(--danger);
   background: var(--danger-soft);
@@ -4364,13 +4373,6 @@ h4,
   flex-direction: column;
   gap: 10px;
   min-height: 110px;
-}
-
-.live-preview-eyebrow {
-  font-size: 0.67rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent);
 }
 
 .live-preview-title {
@@ -7000,7 +7002,239 @@ button:active,
   }
 }
 
+/* ==========================================================================
+   REFINEMENT — Distribución de foro
+   Una sola interfaz: navegación, directorio, feed con veta de votos y rail
+   contextual. Jerarquía por reglas de 1px y superficies matte, sin glass
+   decorativo ni sombras en chrome.
+   ========================================================================== */
 
+:root {
+  color-scheme: light;
+}
 
+[data-theme='dark'] {
+  color-scheme: dark;
+}
 
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-hover) transparent;
+}
 
+::selection {
+  background: var(--accent-soft);
+  color: var(--text-primary);
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  caret-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-focus);
+  outline-offset: 2px;
+}
+
+/* Tres columnas reales en escritorio; el rail vuelve a ser parte del foro */
+@media (min-width: 1181px) {
+  /* La navegación usa el mismo ancho y los mismos márgenes que el foro */
+  .apple-global-nav-inner,
+  .glass-navbar-inner {
+    max-width: 1440px !important;
+    padding: 0 24px !important;
+  }
+
+  .app-layout {
+    max-width: 1440px !important;
+    grid-template-columns: 232px minmax(0, 1fr) 292px !important;
+    gap: 20px !important;
+    padding: 20px 24px 72px !important;
+  }
+
+  .sidebar {
+    top: 104px !important;
+    height: calc(100vh - 124px) !important;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hover) transparent;
+  }
+
+  .right-rail {
+    display: flex !important;
+    flex-direction: column;
+    gap: 16px !important;
+    position: sticky;
+    top: 104px;
+    max-height: calc(100vh - 124px);
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hover) transparent;
+  }
+}
+
+/* Superficies del foro: mismas reglas, radios moderados, cero sombras */
+.sidebar-card,
+.rail-card,
+.quick-composer-card,
+.filters-panel,
+.subforum-card,
+.comment-form-card {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+.rail-community-banner {
+  background: var(--accent-soft) !important;
+}
+
+.posts-feed {
+  gap: 16px !important;
+}
+
+.post-card:not(.post-card-detail) {
+  display: grid !important;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 16px;
+  padding: 18px 20px !important;
+  border-radius: 12px !important;
+}
+
+/* El detalle conserva la misma veta izquierda, no una barra centrada */
+.post-card.post-card-detail {
+  display: grid !important;
+  grid-template-columns: 46px minmax(0, 1fr);
+  gap: 16px;
+}
+
+.post-card.post-card-detail {
+  padding: 24px !important;
+  border-radius: 12px !important;
+}
+
+.post-main-column {
+  min-width: 0;
+}
+
+/* Veta de votos: reacciones y comentarios antes del texto, no ocultos al pie */
+.post-vote-rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 12px 0 0;
+  border-right: 1px solid var(--border-color);
+}
+
+.post-vote-rail .reddit-vote-pill {
+  flex-direction: column !important;
+  gap: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+.post-vote-rail .reddit-vote-btn {
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 8px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+}
+
+.post-vote-rail .reddit-vote-sep {
+  width: 20px;
+  height: 1px;
+}
+
+.rail-comments-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 34px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.rail-comments-btn strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.rail-comments-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--accent-link);
+}
+
+.post-footer-bar {
+  justify-content: flex-end;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--divider-soft) !important;
+  margin-top: 2px !important;
+}
+
+/* La fotografía mantiene su presencia sin sombra decorativa */
+.post-card .reddit-media-container {
+  box-shadow: none !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 8px !important;
+}
+
+@media (max-width: 860px) {
+  .post-card:not(.post-card-detail),
+  .post-card.post-card-detail {
+    display: block !important;
+  }
+
+  .post-vote-rail {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 0 10px !important;
+    margin-bottom: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--divider-soft);
+  }
+
+  .post-vote-rail .reddit-vote-pill {
+    flex-direction: row !important;
+    gap: 2px !important;
+  }
+
+  .post-vote-rail .reddit-vote-sep {
+    width: 1px;
+    height: 14px;
+  }
+
+  .post-vote-rail .reddit-vote-btn {
+    flex-direction: row;
+    padding: 3px 8px !important;
+  }
+
+  .rail-comments-btn {
+    flex-direction: row;
+    gap: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

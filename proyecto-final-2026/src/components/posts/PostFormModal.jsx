@@ -326,9 +326,6 @@ export default function PostFormModal({
             </>
           ) : (
             <div className="live-preview-stage">
-              <span className="live-preview-eyebrow">
-                VISTA PREVIA EN VIVO (1° Título → 2° Contenido → 3° Imagen)
-              </span>
               <h3 className="live-preview-title">
                 {title.trim() || 'Título de tu publicación...'}
               </h3>
