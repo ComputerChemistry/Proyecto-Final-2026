@@ -17,7 +17,10 @@ import CommentForm from '../components/comments/CommentForm'
 import Modal from '../components/ui/Modal'
 import ErrorAlert from '../components/ui/ErrorAlert'
 import { IconComment, IconRefresh, IconSearch } from '../components/ui/ForumIcons'
-import { addRecentlyViewedPost } from '../utils/storage'
+import {
+  addRecentlyViewedPost,
+  syncUpdatedPostInStorage,
+} from '../utils/storage'
 
 export default function PostDetailPage({
   subforumName,
@@ -123,7 +126,9 @@ export default function PostDetailPage({
 
   const handleEditPost = async (changes) => {
     const updated = await updatePost(subforumName, post.id, changes)
+    syncUpdatedPostInStorage(updated)
     setPost(updated)
+    if (onPostDeleted) onPostDeleted()
     if (onNotify) onNotify(`Post #${updated.id} actualizado`)
   }
 

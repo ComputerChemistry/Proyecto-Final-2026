@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Modal from '../ui/Modal'
 import ErrorAlert from '../ui/ErrorAlert'
 import ImageDropzone from '../ui/ImageDropzone'
@@ -13,6 +13,8 @@ import {
   savePostDraft,
 } from '../../utils/storage'
 
+const EMPTY_SUBFORUMS = []
+
 /**
  * Formulario modal para:
  * - Crear un nuevo post (POST /subforums/:name/posts) con selector de comunidad y autoguardado de borrador.
@@ -24,7 +26,7 @@ export default function PostFormModal({
   onClose,
   onSubmit,
   subforumName,
-  subforums = [],
+  subforums = EMPTY_SUBFORUMS,
   initialPost = null,
 }) {
   const isEdit = Boolean(initialPost)
@@ -38,34 +40,48 @@ export default function PostFormModal({
   const [hasRestoredDraft, setHasRestoredDraft] = useState(false)
   const [error, setError] = useState(null)
   const [submitting, setSubmitting] = useState(false)
+  const initializedSessionRef = useRef(null)
 
   useEffect(() => {
-    if (isOpen) {
-      if (isEdit && initialPost) {
-        setSelectedSubforum(initialPost.subforum || subforumName || '')
-        setTitle(initialPost.title || '')
-        setContent(initialPost.content || '')
-        setAuthor(initialPost.author || getSavedAuthor())
-        setImageUrl(initialPost.imageUrl || '')
-        setHasRestoredDraft(false)
-      } else {
-        const draft = getPostDraft()
-        setSelectedSubforum(
-          subforumName || draft?.subforum || subforums[0]?.name || 'pruebas',
-        )
-        setTitle(draft?.title || '')
-        setContent(draft?.content || '')
-        setAuthor(getSavedAuthor())
-        setImageUrl(draft?.imageUrl || '')
-        setHasRestoredDraft(
-          Boolean(draft?.title?.trim() || draft?.content?.trim() || draft?.imageUrl?.trim()),
-        )
-      }
-      setIsUploadingImage(false)
-      setPreviewMode(false)
-      setError(null)
-      setSubmitting(false)
+    if (!isOpen) {
+      initializedSessionRef.current = null
+      return
     }
+
+    const sessionKey =
+      isEdit && initialPost
+        ? `edit-${initialPost.subforum || subforumName || ''}-${initialPost.id}`
+        : `create-${subforumName || ''}`
+
+    if (initializedSessionRef.current === sessionKey) {
+      return
+    }
+    initializedSessionRef.current = sessionKey
+
+    if (isEdit && initialPost) {
+      setSelectedSubforum(initialPost.subforum || subforumName || '')
+      setTitle(initialPost.title || '')
+      setContent(initialPost.content || '')
+      setAuthor(initialPost.author || getSavedAuthor())
+      setImageUrl(initialPost.imageUrl || '')
+      setHasRestoredDraft(false)
+    } else {
+      const draft = getPostDraft()
+      setSelectedSubforum(
+        subforumName || draft?.subforum || subforums[0]?.name || 'pruebas',
+      )
+      setTitle(draft?.title || '')
+      setContent(draft?.content || '')
+      setAuthor(getSavedAuthor())
+      setImageUrl(draft?.imageUrl || '')
+      setHasRestoredDraft(
+        Boolean(draft?.title?.trim() || draft?.content?.trim() || draft?.imageUrl?.trim()),
+      )
+    }
+    setIsUploadingImage(false)
+    setPreviewMode(false)
+    setError(null)
+    setSubmitting(false)
   }, [isOpen, initialPost, isEdit, subforumName, subforums])
 
   // Autoguardar borrador mientras el usuario escribe una nueva publicación

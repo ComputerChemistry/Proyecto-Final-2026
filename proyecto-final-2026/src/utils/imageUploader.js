@@ -1,8 +1,10 @@
 /**
- * Servicio de subida automática de archivos multimedia arrastrados (Drag & Drop).
- * Incluye optimización/compresión automática en el navegador (<canvas>) para fotos
- * pesadas de celular y convierte cualquier imagen local (PNG, JPG, WEBP, GIF, SVG)
- * en una URL pública `https://...` compatible 100% con el campo `imageUrl` de la API LCC-chan.
+ * Servicio de subida automática de archivos multimedia arrastrados (Drag & Drop),
+ * pegados (Ctrl+V) o seleccionados desde cámara/galería.
+ *
+ * Optimiza imágenes pesadas en el navegador (<canvas>) para que nunca excedan
+ * el límite de transporte serverless y las sube vía /api/upload (Vercel Serverless
+ * Function en producción + middleware local en Vite) con doble proveedor redundante.
  */
 
 const ALLOWED_MIME_TYPES = [
@@ -12,9 +14,11 @@ const ALLOWED_MIME_TYPES = [
   'image/gif',
   'image/svg+xml',
   'image/avif',
+  'image/bmp',
 ]
 
-const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024 // 15 MB
+const MAX_FILE_SIZE_BYTES = 15 * 1024 * 1024 // 15 MB para fotos (se comprimen en cliente)
+const MAX_SERVERLESS_BYTES = 4.3 * 1024 * 1024 // Límite seguro de envío binario (< 4.5 MB Vercel)
 
 export function validateImageFile(file) {
   if (!file) {
@@ -23,31 +27,77 @@ export function validateImageFile(file) {
   if (!ALLOWED_MIME_TYPES.includes(file.type) && !file.type.startsWith('image/')) {
     return {
       valid: false,
-      error: 'Formato no soportado. Arrastra una imagen (PNG, JPG, WEBP, GIF o SVG).',
+      error: 'Formato no soportado. Selecciona una imagen (PNG, JPG, WEBP, GIF o SVG).',
     }
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     return {
       valid: false,
-      error: 'La imagen supera el límite de 15 MB.',
+      error: 'La imagen supera el límite máximo de 15 MB.',
+    }
+  }
+  if (file.type === 'image/gif' && file.size > MAX_SERVERLESS_BYTES) {
+    return {
+      valid: false,
+      error: 'Los GIFs animados deben pesar menos de 4.3 MB.',
     }
   }
   return { valid: true }
 }
 
+function renderCompressedPass(img, maxDim, outType, quality, originalName) {
+  return new Promise((resolve) => {
+    let { width, height } = img
+    if (width > maxDim || height > maxDim) {
+      const ratio = Math.min(maxDim / width, maxDim / height)
+      width = Math.max(1, Math.round(width * ratio))
+      height = Math.max(1, Math.round(height * ratio))
+    }
+
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const ctx = canvas.getContext('2d')
+    if (!ctx) {
+      resolve(null)
+      return
+    }
+    ctx.drawImage(img, 0, 0, width, height)
+
+    canvas.toBlob(
+      (blob) => {
+        if (!blob) {
+          resolve(null)
+          return
+        }
+        const ext = outType === 'image/webp' ? 'webp' : 'jpg'
+        const baseName = (originalName || 'imagen').replace(/\.[^.]+$/, '')
+        resolve(
+          new File([blob], `${baseName}.${ext}`, {
+            type: outType,
+          }),
+        )
+      },
+      outType,
+      quality,
+    )
+  })
+}
+
 /**
  * Optimiza imágenes grandes (por ejemplo fotos tomadas desde la cámara de un celular)
- * redimensionando a un máximo de 1800px y comprimiendo a JPEG/WebP de alta calidad
- * para que suban en menos de 1 segundo incluso con datos móviles.
+ * redimensionando a máx. 1600px y asegurando que queden por debajo de 4.3 MB.
  */
 async function optimizeImageIfNeeded(file) {
-  // No tocar GIFs animados ni SVGs ni archivos ya ligeros (< 550 KB)
   if (
     !file ||
     file.type === 'image/gif' ||
-    file.type === 'image/svg+xml' ||
-    file.size < 550 * 1024
+    file.type === 'image/svg+xml'
   ) {
+    return file
+  }
+
+  if (file.size < 420 * 1024) {
     return file
   }
 
@@ -55,44 +105,23 @@ async function optimizeImageIfNeeded(file) {
     const img = new Image()
     const objectUrl = URL.createObjectURL(file)
 
-    img.onload = () => {
+    img.onload = async () => {
       URL.revokeObjectURL(objectUrl)
-      const MAX_DIM = 1800
-      let { width, height } = img
+      const outType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg'
 
-      if (width > MAX_DIM || height > MAX_DIM) {
-        const ratio = Math.min(MAX_DIM / width, MAX_DIM / height)
-        width = Math.round(width * ratio)
-        height = Math.round(height * ratio)
-      }
-
-      const canvas = document.createElement('canvas')
-      canvas.width = width
-      canvas.height = height
-      const ctx = canvas.getContext('2d')
-      if (!ctx) {
-        resolve(file)
+      const pass1 = await renderCompressedPass(img, 1600, outType, 0.84, file.name)
+      if (pass1 && pass1.size <= MAX_SERVERLESS_BYTES) {
+        resolve(pass1.size < file.size ? pass1 : file)
         return
       }
-      ctx.drawImage(img, 0, 0, width, height)
 
-      const outType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg'
-      canvas.toBlob(
-        (blob) => {
-          if (!blob || blob.size >= file.size) {
-            resolve(file)
-            return
-          }
-          const ext = outType === 'image/webp' ? 'webp' : 'jpg'
-          const baseName = (file.name || 'imagen').replace(/\.[^.]+$/, '')
-          const optimizedFile = new File([blob], `${baseName}.${ext}`, {
-            type: outType,
-          })
-          resolve(optimizedFile)
-        },
-        outType,
-        0.85,
-      )
+      const pass2 = await renderCompressedPass(img, 1280, 'image/jpeg', 0.72, file.name)
+      if (pass2 && pass2.size <= MAX_SERVERLESS_BYTES) {
+        resolve(pass2)
+        return
+      }
+
+      resolve(pass1 || file)
     }
 
     img.onerror = () => {
@@ -105,7 +134,7 @@ async function optimizeImageIfNeeded(file) {
 }
 
 /**
- * Sube un archivo local y devuelve la URL pública `https://...` resultante.
+ * Sube un archivo local mediante /api/upload y devuelve la URL pública `https://...` resultante.
  */
 export async function uploadImageFileToCloud(rawFile) {
   const check = validateImageFile(rawFile)
@@ -115,49 +144,31 @@ export async function uploadImageFileToCloud(rawFile) {
 
   const file = await optimizeImageIfNeeded(rawFile)
 
-  // 1. Intentar subida permanente vía proxy (/api-catbox-upload en Vite y en vercel.json)
-  try {
-    const formData = new FormData()
-    formData.append('reqtype', 'fileupload')
-    formData.append('fileToUpload', file, file.name)
-
-    const response = await fetch('/api-catbox-upload', {
-      method: 'POST',
-      body: formData,
-    })
-
-    if (response.ok) {
-      const textUrl = (await response.text()).trim()
-      if (/^https?:\/\//i.test(textUrl)) {
-        return textUrl
-      }
-    }
-  } catch {
-    // Continuar con el endpoint directo con CORS habilitado
+  if (file.size > MAX_SERVERLESS_BYTES) {
+    throw new Error('El archivo es demasiado pesado para subirse (máx. 4.3 MB comprimido).')
   }
 
-  // 2. Fallback directo con CORS abierto (Access-Control-Allow-Origin: *)
-  const fallbackForm = new FormData()
-  fallbackForm.append('reqtype', 'fileupload')
-  fallbackForm.append('time', '72h')
-  fallbackForm.append('fileToUpload', file, file.name)
-
-  const fallbackRes = await fetch(
-    'https://litterbox.catbox.moe/resources/internals/api.php',
-    {
-      method: 'POST',
-      body: fallbackForm,
+  const response = await fetch('/api/upload', {
+    method: 'POST',
+    headers: {
+      'Content-Type': file.type || 'image/jpeg',
+      'X-Filename': encodeURIComponent(file.name || 'imagen.jpg'),
     },
-  )
+    body: file,
+  })
 
-  if (!fallbackRes.ok) {
-    throw new Error('No se pudo subir la imagen al servidor multimedia.')
+  let payload = null
+  try {
+    payload = await response.json()
+  } catch {
+    payload = null
   }
 
-  const finalUrl = (await fallbackRes.text()).trim()
-  if (!/^https?:\/\//i.test(finalUrl)) {
-    throw new Error('Respuesta inesperada del servidor multimedia.')
+  if (!response.ok || !payload?.url || !/^https?:\/\//i.test(payload.url)) {
+    throw new Error(
+      payload?.error || 'No se pudo subir la imagen al servidor multimedia.',
+    )
   }
 
-  return finalUrl
+  return payload.url.trim()
 }

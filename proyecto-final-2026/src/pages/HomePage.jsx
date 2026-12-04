@@ -27,7 +27,7 @@ import {
   IconPlus,
   IconRefresh,
 } from '../components/ui/ForumIcons'
-import { getSavedBookmarks } from '../utils/storage'
+import { getSavedBookmarks, syncUpdatedPostInStorage } from '../utils/storage'
 
 export default function HomePage({
   activeTab = 'for-you',
@@ -180,11 +180,14 @@ export default function HomePage({
   const handleEditPostFromHome = async (changes) => {
     if (!editingPost) return
     const updated = await updatePost(editingPost.subforum, editingPost.id, changes)
-    setRecentPosts((prev) =>
-      prev.map((p) =>
+    syncUpdatedPostInStorage(updated)
+    setRecentPosts((prev) => {
+      const next = prev.map((p) =>
         p.id === updated.id && p.subforum === updated.subforum ? updated : p,
-      ),
-    )
+      )
+      if (onRecentPostsLoaded) onRecentPostsLoaded(next)
+      return next
+    })
     if (onNotify) onNotify(`Post #${updated.id} actualizado`)
   }
 

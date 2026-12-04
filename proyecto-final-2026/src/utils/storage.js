@@ -105,6 +105,53 @@ export function togglePostBookmark(post) {
   return { saved: !exists, list: next }
 }
 
+export function syncUpdatedPostInStorage(updatedPost) {
+  if (!updatedPost || !updatedPost.subforum || updatedPost.id === undefined) return
+  const bookmarks = getSavedBookmarks()
+  const hasBookmark = bookmarks.some(
+    (item) =>
+      item.subforum === updatedPost.subforum &&
+      Number(item.id) === Number(updatedPost.id),
+  )
+  if (hasBookmark) {
+    const nextBookmarks = bookmarks.map((item) =>
+      item.subforum === updatedPost.subforum &&
+      Number(item.id) === Number(updatedPost.id)
+        ? { ...item, ...updatedPost }
+        : item,
+    )
+    localStorage.setItem(KEYS.BOOKMARKS, JSON.stringify(nextBookmarks))
+    window.dispatchEvent(
+      new CustomEvent('lcc-bookmarks-changed', { detail: nextBookmarks }),
+    )
+  }
+
+  const recent = getRecentlyViewedPosts()
+  const hasRecent = recent.some(
+    (item) =>
+      item.subforum === updatedPost.subforum &&
+      Number(item.id) === Number(updatedPost.id),
+  )
+  if (hasRecent) {
+    const nextRecent = recent.map((item) =>
+      item.subforum === updatedPost.subforum &&
+      Number(item.id) === Number(updatedPost.id)
+        ? {
+            ...item,
+            title: updatedPost.title || item.title,
+            imageUrl: updatedPost.imageUrl ?? null,
+            likes: updatedPost.likes ?? item.likes,
+            commentCount: updatedPost.commentCount ?? item.commentCount,
+          }
+        : item,
+    )
+    localStorage.setItem(KEYS.RECENT_VIEWED, JSON.stringify(nextRecent))
+    window.dispatchEvent(
+      new CustomEvent('lcc-recent-viewed-changed', { detail: nextRecent }),
+    )
+  }
+}
+
 
 /**
  * Gestión del Historial de Posts Vistos Recientemente (Recently Viewed estilo Reddit)

@@ -21,6 +21,7 @@ import Pagination from '../components/ui/Pagination'
 import Modal from '../components/ui/Modal'
 import ErrorAlert from '../components/ui/ErrorAlert'
 import EmptyState from '../components/ui/EmptyState'
+import { syncUpdatedPostInStorage } from '../utils/storage'
 
 const DEFAULT_FILTERS = {
   page: 1,
@@ -113,7 +114,9 @@ export default function SubforumPage({
   const handleCreateOrEditPost = async (payload) => {
     if (editingPost) {
       const updated = await updatePost(subforumName, editingPost.id, payload)
+      syncUpdatedPostInStorage(updated)
       setPosts((prev) => prev.map((p) => (p.id === updated.id ? updated : p)))
+      if (onSubforumUpdated) onSubforumUpdated()
       if (onNotify) onNotify(`Publicación #${updated.id} actualizada`)
     } else {
       await createPost(subforumName, payload)

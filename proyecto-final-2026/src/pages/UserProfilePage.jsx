@@ -27,7 +27,10 @@ import {
   UserAvatar,
 } from '../components/ui/ForumIcons'
 import { formatDateTime, formatRelativeTime } from '../utils/formatDate'
-import { computeAuthorRank } from '../utils/storage'
+import {
+  computeAuthorRank,
+  syncUpdatedPostInStorage,
+} from '../utils/storage'
 
 /**
  * Página de Perfil e Historial de Publicaciones de Usuario (#/u/:author).
@@ -138,6 +141,7 @@ export default function UserProfilePage({
   const handleEditPost = async (changes) => {
     if (!editingPost) return
     const updated = await updatePost(editingPost.subforum, editingPost.id, changes)
+    syncUpdatedPostInStorage(updated)
     setUserPosts((prev) =>
       prev.map((p) =>
         p.id === updated.id && p.subforum === updated.subforum ? updated : p,
